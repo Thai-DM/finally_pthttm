@@ -1,0 +1,351 @@
+{
+  "split": {
+    "train_samples": 49830,
+    "test_samples": 12458,
+    "cohorts": [
+      "Pima_Biometric",
+      "Early_Symptoms_520",
+      "Iraqi_Lab_HbA1c",
+      "US_EHR_100k",
+      "CDC_BRFSS_253k"
+    ]
+  },
+  "models": [
+    {
+      "model": "Deep MLP (4-Layer)",
+      "params": 20673,
+      "train_time_s": 26.3,
+      "latency_ms_per_sample": 0.155,
+      "overall": {
+        "Accuracy": 0.9235,
+        "Precision": 0.9207,
+        "Recall": 0.4338,
+        "F1": 0.5898,
+        "ROC_AUC": 0.9303,
+        "Brier_Score": 0.0568
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7338,
+          "Precision": 0.6667,
+          "Recall": 0.4815,
+          "F1": 0.5591,
+          "ROC_AUC": 0.8278,
+          "Brier_Score": 0.1791
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9712,
+          "Precision": 0.9841,
+          "Recall": 0.9688,
+          "F1": 0.9764,
+          "ROC_AUC": 0.9992,
+          "Brier_Score": 0.0224
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.985,
+          "Precision": 0.9826,
+          "Recall": 1.0,
+          "F1": 0.9912,
+          "ROC_AUC": 0.9996,
+          "Brier_Score": 0.009
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9697,
+          "Precision": 0.9873,
+          "Recall": 0.6521,
+          "F1": 0.7854,
+          "ROC_AUC": 0.9746,
+          "Brier_Score": 0.0246
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.8612,
+          "Precision": 0.5195,
+          "Recall": 0.0574,
+          "F1": 0.1034,
+          "ROC_AUC": 0.8081,
+          "Brier_Score": 0.1009
+        }
+      }
+    },
+    {
+      "model": "DCN-v2 (Cross+Deep)",
+      "params": 36193,
+      "train_time_s": 20.58,
+      "latency_ms_per_sample": 0.287,
+      "overall": {
+        "Accuracy": 0.9257,
+        "Precision": 0.9076,
+        "Recall": 0.4604,
+        "F1": 0.6109,
+        "ROC_AUC": 0.9292,
+        "Brier_Score": 0.0565
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7662,
+          "Precision": 0.7045,
+          "Recall": 0.5741,
+          "F1": 0.6327,
+          "ROC_AUC": 0.8167,
+          "Brier_Score": 0.1791
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9712,
+          "Precision": 0.9841,
+          "Recall": 0.9688,
+          "F1": 0.9764,
+          "ROC_AUC": 0.9977,
+          "Brier_Score": 0.0152
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.985,
+          "Precision": 0.9826,
+          "Recall": 1.0,
+          "F1": 0.9912,
+          "ROC_AUC": 0.9987,
+          "Brier_Score": 0.0122
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9719,
+          "Precision": 0.983,
+          "Recall": 0.6807,
+          "F1": 0.8044,
+          "ROC_AUC": 0.9719,
+          "Brier_Score": 0.0238
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.8626,
+          "Precision": 0.5455,
+          "Recall": 0.0861,
+          "F1": 0.1487,
+          "ROC_AUC": 0.8083,
+          "Brier_Score": 0.1012
+        }
+      }
+    },
+    {
+      "model": "Tabular ResNet",
+      "params": 110849,
+      "train_time_s": 30.44,
+      "latency_ms_per_sample": 0.354,
+      "overall": {
+        "Accuracy": 0.9254,
+        "Precision": 0.9167,
+        "Recall": 0.4528,
+        "F1": 0.6062,
+        "ROC_AUC": 0.9316,
+        "Brier_Score": 0.0562
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7403,
+          "Precision": 0.64,
+          "Recall": 0.5926,
+          "F1": 0.6154,
+          "ROC_AUC": 0.812,
+          "Brier_Score": 0.1856
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9712,
+          "Precision": 0.9841,
+          "Recall": 0.9688,
+          "F1": 0.9764,
+          "ROC_AUC": 0.9922,
+          "Brier_Score": 0.0258
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.98,
+          "Precision": 0.9825,
+          "Recall": 0.9941,
+          "F1": 0.9882,
+          "ROC_AUC": 0.9971,
+          "Brier_Score": 0.0144
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9721,
+          "Precision": 0.9808,
+          "Recall": 0.6857,
+          "F1": 0.8071,
+          "ROC_AUC": 0.9761,
+          "Brier_Score": 0.0232
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.8626,
+          "Precision": 0.5625,
+          "Recall": 0.0646,
+          "F1": 0.1158,
+          "ROC_AUC": 0.8102,
+          "Brier_Score": 0.1006
+        }
+      }
+    },
+    {
+      "model": "Gated SwiGLU Net",
+      "params": 175585,
+      "train_time_s": 33.26,
+      "latency_ms_per_sample": 0.344,
+      "overall": {
+        "Accuracy": 0.9256,
+        "Precision": 0.9035,
+        "Recall": 0.4623,
+        "F1": 0.6116,
+        "ROC_AUC": 0.9319,
+        "Brier_Score": 0.0558
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7532,
+          "Precision": 0.6739,
+          "Recall": 0.5741,
+          "F1": 0.62,
+          "ROC_AUC": 0.8254,
+          "Brier_Score": 0.1892
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9904,
+          "Precision": 0.9846,
+          "Recall": 1.0,
+          "F1": 0.9922,
+          "ROC_AUC": 1.0,
+          "Brier_Score": 0.0044
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.99,
+          "Precision": 0.9883,
+          "Recall": 1.0,
+          "F1": 0.9941,
+          "ROC_AUC": 0.9992,
+          "Brier_Score": 0.0086
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9727,
+          "Precision": 0.9833,
+          "Recall": 0.6908,
+          "F1": 0.8115,
+          "ROC_AUC": 0.976,
+          "Brier_Score": 0.0229
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.861,
+          "Precision": 0.5093,
+          "Recall": 0.0789,
+          "F1": 0.1366,
+          "ROC_AUC": 0.8109,
+          "Brier_Score": 0.1009
+        }
+      }
+    },
+    {
+      "model": "Dense FT-Transformer",
+      "params": 114369,
+      "train_time_s": 367.86,
+      "latency_ms_per_sample": 1.53,
+      "overall": {
+        "Accuracy": 0.9248,
+        "Precision": 0.9084,
+        "Recall": 0.4522,
+        "F1": 0.6038,
+        "ROC_AUC": 0.9296,
+        "Brier_Score": 0.0562
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7338,
+          "Precision": 0.6275,
+          "Recall": 0.5926,
+          "F1": 0.6095,
+          "ROC_AUC": 0.8104,
+          "Brier_Score": 0.1688
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9712,
+          "Precision": 0.9841,
+          "Recall": 0.9688,
+          "F1": 0.9764,
+          "ROC_AUC": 0.9816,
+          "Brier_Score": 0.0245
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.98,
+          "Precision": 0.9769,
+          "Recall": 1.0,
+          "F1": 0.9883,
+          "ROC_AUC": 0.999,
+          "Brier_Score": 0.0166
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9721,
+          "Precision": 0.9808,
+          "Recall": 0.6857,
+          "F1": 0.8071,
+          "ROC_AUC": 0.974,
+          "Brier_Score": 0.0232
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.8612,
+          "Precision": 0.5181,
+          "Recall": 0.0617,
+          "F1": 0.1103,
+          "ROC_AUC": 0.8063,
+          "Brier_Score": 0.1013
+        }
+      }
+    },
+    {
+      "model": "FT-Transformer + Sparse MoE V2",
+      "params": 413110,
+      "train_time_s": 652.7,
+      "latency_ms_per_sample": 3.291,
+      "overall": {
+        "Accuracy": 0.9229,
+        "Precision": 0.789,
+        "Recall": 0.5351,
+        "F1": 0.6377,
+        "ROC_AUC": 0.93,
+        "Brier_Score": 0.0569
+      },
+      "per_cohort": {
+        "Pima_Biometric": {
+          "Accuracy": 0.7273,
+          "Precision": 0.6304,
+          "Recall": 0.537,
+          "F1": 0.58,
+          "ROC_AUC": 0.8065,
+          "Brier_Score": 0.1786
+        },
+        "Early_Symptoms_520": {
+          "Accuracy": 0.9808,
+          "Precision": 0.9844,
+          "Recall": 0.9844,
+          "F1": 0.9844,
+          "ROC_AUC": 0.9996,
+          "Brier_Score": 0.0146
+        },
+        "Iraqi_Lab_HbA1c": {
+          "Accuracy": 0.98,
+          "Precision": 0.9769,
+          "Recall": 1.0,
+          "F1": 0.9883,
+          "ROC_AUC": 0.9979,
+          "Brier_Score": 0.0161
+        },
+        "US_EHR_100k": {
+          "Accuracy": 0.9716,
+          "Precision": 0.9692,
+          "Recall": 0.6874,
+          "F1": 0.8043,
+          "ROC_AUC": 0.9735,
+          "Brier_Score": 0.0239
+        },
+        "CDC_BRFSS_253k": {
+          "Accuracy": 0.8574,
+          "Precision": 0.4781,
+          "Recall": 0.2511,
+          "F1": 0.3293,
+          "ROC_AUC": 0.8104,
+          "Brier_Score": 0.102
+        }
+      }
+    }
+  ]
+}

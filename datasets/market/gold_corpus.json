@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc_gld_01",
+    "title": "Cơ chế biến động Giá Vàng Thế giới XAU/USD và Quan hệ với Lãi suất FED",
+    "category": "Gold_World",
+    "domain": "Gold",
+    "source": "World Gold Council & Bloomberg",
+    "content": "Vàng (Gold - ký hiệu XAU) là tài sản phòng hộ rủi ro (Safe Haven Asset) và hàng rào chống lạm phát kinh điển toàn cầu. Biến động giá vàng thế giới chịu tác động nghịch đảo mạnh nhất từ: (1) Lãi suất thực tế của Cục Dự trữ Liên bang Mỹ (FED) - Vì vàng là tài sản không sinh lãi suất (Non-yielding asset), khi FED tăng lãi suất, chi phí cơ hội nắm giữ vàng tăng cao, dòng vốn dịch chuyển sang trái phiếu kho bạc Mỹ kéo giá vàng giảm; ngược lại khi FED hạ lãi suất, vàng bùng nổ tăng giá. (2) Chỉ số đồng Đô la Mỹ (DXY) - Vàng được định giá bằng USD, khi DXY tăng, vàng trở nên đắt đỏ hơn với các đồng tiền khác, làm giảm lực cầu nhập khẩu."
+  },
+  {
+    "id": "doc_gld_02",
+    "title": "Thị trường Vàng Việt Nam: Vàng miếng SJC và Vàng nhẫn 999.9",
+    "category": "Gold_Vietnam",
+    "domain": "Gold",
+    "source": "Ngân hàng Nhà nước Việt Nam (SBV)",
+    "content": "Thị trường vàng trong nước gồm Vàng miếng SJC (Thương hiệu vàng quốc gia quản lý theo Nghị định 24/2012/NĐ-CP) và Vàng nhẫn tròn trơn 999.9 của các thương hiệu lớn. Giá vàng trong nước chịu ảnh hưởng bởi 3 động lực chính: (1) Giá vàng thế giới quy đổi theo tỷ giá USD/VND; (2) Nguồn cung hạn chế do NHNN không cấp phép nhập khẩu vàng nguyên liệu định kỳ dẫn tới chênh lệch giá (Premium) giữa SJC và thế giới có lúc lên tới 15-20 triệu đồng/lượng; (3) Tâm lý tích trữ phòng ngừa mất giá tiền tệ của người dân. Khi NHNN tổ chức can thiệp bán vàng bình ổn qua 4 ngân hàng quốc doanh (Big 4) và SJC, chênh lệch giá vàng SJC lập tức thu hẹp đáng kể."
+  },
+  {
+    "id": "doc_gld_03",
+    "title": "Tác động của Lạm phát CPI, Bất ổn Địa chính trị và Tỷ giá USD/VND tới Giá Vàng",
+    "category": "Gold_Macro_Risks",
+    "domain": "Gold",
+    "source": "Kinh tế học Hàng hóa Vĩ mô",
+    "content": "Vàng có mối tương quan thuận mạnh mẽ với các cú sốc rủi ro vĩ mô: (1) Khi lạm phát CPI toàn cầu vượt ngoài tầm kiểm soát, sức mua của tiền giấy suy giảm, thúc đẩy cả ngân hàng trung ương và nhà đầu tư cá nhân mua gom vàng tích trữ; (2) Trong các đợt căng thẳng địa chính trị, chiến tranh và khủng hoảng ngân hàng, dòng tiền tháo chạy khỏi các tài sản rủi ro (Risk-off) để tìm nơi trú ẩn an toàn tuyệt đối tại vàng; (3) Tại thị trường Việt Nam, tỷ giá USD/VND tăng nóng là động lực trực tiếp kéo giá vàng quy đổi nội địa tăng vọt, ngay cả khi giá vàng thế giới đứng yên."
+  }
+]

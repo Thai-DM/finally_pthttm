@@ -1,0 +1,23 @@
+# Python virtual environments
+env/
+venv/
+.venv/
+
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Office temporary lock files
+~$*
+
+# Temporary scratch / preview files
+scratch/
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

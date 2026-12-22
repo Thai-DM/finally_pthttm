@@ -1,0 +1,85 @@
+{
+  "architecture": "Safe Dueling Double DQN + Clinical Safety Action Masking (PyTorch)",
+  "training_time_s": 148.4,
+  "orchestrator": {
+    "state_dim": 17,
+    "num_actions": 6,
+    "actions": [
+      "TRIGGER_EMERGENCY_GUARDRAIL",
+      "CALL_MOE_TRANSFORMER_DIAGNOSIS",
+      "QUERY_NEO4J_GRAPHRAG",
+      "GENERATE_LIFESTYLE_PLAN",
+      "ORCHESTRATE_HYBRID_RESPONSE",
+      "ASK_MISSING_BIOMARKERS"
+    ],
+    "params": 15335,
+    "benchmark_500_episodes": {
+      "Safe_Dueling_DDQN": {
+        "mean_reward": 16.07,
+        "std_reward": 4.988,
+        "safety_violation_pct": 0.0,
+        "multiturn_clarification_rate_pct": 33.0
+      },
+      "Unmasked_DDQN_Ablation": {
+        "mean_reward": 16.073,
+        "std_reward": 4.988,
+        "safety_violation_pct": 0.0,
+        "multiturn_clarification_rate_pct": 33.0
+      },
+      "Legacy_Tabular_Q_16State": {
+        "mean_reward": -2.732,
+        "std_reward": 20.815,
+        "safety_violation_pct": 45.2,
+        "multiturn_clarification_rate_pct": 0.0
+      },
+      "Random_Policy": {
+        "mean_reward": -6.877,
+        "std_reward": 20.351,
+        "safety_violation_pct": 29.75,
+        "multiturn_clarification_rate_pct": 15.6
+      }
+    }
+  },
+  "clinical_treatment_policy": {
+    "state_dim": 8,
+    "num_actions": 5,
+    "actions": [
+      "LIFESTYLE_INTENSIVE",
+      "METFORMIN_MONOTHERAPY",
+      "METFORMIN_PLUS_SGLT2_GLP1",
+      "BASAL_INSULIN_TITRATION",
+      "EMERGENCY_STABILIZATION"
+    ],
+    "params": 14150,
+    "benchmark_400_patients_6visits": {
+      "Safe_Dueling_DDQN": {
+        "mean_episode_return": 77.017,
+        "target_control_rate_pct": 61.75,
+        "mean_hba1c_reduction": 2.981,
+        "hypoglycemia_rate_pct": 2.88,
+        "safety_violation_pct": 0.0
+      },
+      "Unmasked_DDQN_Ablation": {
+        "mean_episode_return": 76.091,
+        "target_control_rate_pct": 61.5,
+        "mean_hba1c_reduction": 2.87,
+        "hypoglycemia_rate_pct": 4.71,
+        "safety_violation_pct": 0.04
+      },
+      "Static_Clinical_Rule": {
+        "mean_episode_return": 74.026,
+        "target_control_rate_pct": 50.5,
+        "mean_hba1c_reduction": 2.943,
+        "hypoglycemia_rate_pct": 0.83,
+        "safety_violation_pct": 0.0
+      },
+      "Random_Policy": {
+        "mean_episode_return": -29.634,
+        "target_control_rate_pct": 21.25,
+        "mean_hba1c_reduction": 2.262,
+        "hypoglycemia_rate_pct": 8.62,
+        "safety_violation_pct": 35.67
+      }
+    }
+  }
+}

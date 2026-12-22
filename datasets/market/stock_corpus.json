@@ -1,0 +1,34 @@
+[
+  {
+    "id": "doc_stk_01",
+    "title": "Cổ phiếu Tập đoàn FPT - Đầu tàu Công nghệ thông tin và AI của Việt Nam",
+    "category": "Stock_VN30",
+    "domain": "Stock",
+    "source": "Báo cáo thường niên FPT & SSI Research",
+    "content": "Công ty Cổ phần FPT (Mã: FPT, sàn HOSE) là tập đoàn công nghệ hàng đầu Việt Nam, hoạt động trên 3 trụ cột: Công nghệ (Xuất khẩu phần mềm, Chuyển đổi số, Bán dẫn, Trí tuệ Nhân tạo AI), Viễn thông (FPT Telecom, Data Center), và Giáo dục (Đại học FPT). Doanh thu xuất khẩu dịch vụ CNTT đạt mốc 1 tỷ USD, duy trì mức tăng trưởng lợi nhuận đều đặn 18-22%/năm, ROE luôn vượt ngưỡng 25-28%, tiền mặt dồi dào và đòn bẩy nợ vay thấp. FPT hưởng lợi lớn từ xu hướng đầu tư hạ tầng AI, hợp tác chiến lược với NVIDIA thành lập AI Factory và hưởng lợi khi tỷ giá USD/VND tăng do phần lớn doanh thu thu về bằng USD và JPY."
+  },
+  {
+    "id": "doc_stk_02",
+    "title": "Cổ phiếu Tập đoàn Hòa Phát (HPG) - Vua Thép và Tính chu kỳ nền kinh tế",
+    "category": "Stock_VN30",
+    "domain": "Stock",
+    "source": "VNDirect Research & BCTC Hòa Phát",
+    "content": "Công ty Cổ phần Tập đoàn Hòa Phát (Mã: HPG, sàn HOSE) là nhà sản xuất thép lớn nhất Đông Nam Á với công suất hơn 8.5 triệu tấn/năm, đang triển khai đại dự án Khu liên hợp Dung Quất 2. HPG là cổ phiếu chu kỳ điển hình (Cyclical Stock). Lợi nhuận của HPG phụ thuộc mật thiết vào: (1) Biên crack spread giữa giá thép xây dựng/HRC và giá quặng sắt, than mỡ coke nhập khẩu; (2) Chu kỳ phục hồi của thị trường bất động sản xây dựng và tiến độ giải ngân vốn đầu tư công hạ tầng (cao tốc, sân bay Long Thành); (3) Tỷ giá USD/VND và lãi suất vay vốn ngân hàng, do HPG nhập khẩu nguyên liệu bằng USD và có dư nợ vay tài trợ dự án lớn."
+  },
+  {
+    "id": "doc_stk_03",
+    "title": "Cổ phiếu Ngân hàng TMCP Ngoại thương Việt Nam - Vietcombank (VCB)",
+    "category": "Stock_VN30",
+    "domain": "Stock",
+    "source": "Báo cáo phân tích Chứng khoán Bản Việt (VCSC)",
+    "content": "Ngân hàng TMCP Ngoại thương Việt Nam (Mã: VCB, sàn HOSE) là định chế tài chính số 1 hệ thống về quy mô vốn hóa, uy tín và chất lượng tài sản. Lợi thế cạnh tranh con hào kinh tế (Economic Moat) của VCB: (1) Chiếm lĩnh vị thế độc tôn thanh toán quốc tế và kinh doanh ngoại hối; (2) Tỷ lệ tiền gửi không kỳ hạn (CASA) liên tục ở mức top đầu (~33-35%), giúp chi phí vốn huy động rẻ nhất hệ thống; (3) Tỷ lệ nợ xấu (NPL) được kiểm soát dưới 1.0%, đi kèm tỷ lệ trích lập bao phủ nợ xấu (LLR) vượt 250-300%. VCB đóng vai trò trụ đỡ chỉ số VN-Index, là lựa chọn số 1 của các quỹ ngoại khi đầu tư vào cổ phiếu tài chính Việt Nam."
+  },
+  {
+    "id": "doc_stk_04",
+    "title": "Chính sách tiền tệ, Lãi suất điều hành và Thị trường Chứng khoán VN-Index",
+    "category": "Macro_Policy",
+    "domain": "Stock",
+    "source": "Kinh tế học Tài chính Ngân hàng",
+    "content": "Lãi suất điều hành của Ngân hàng Nhà nước (SBV) và thị trường chứng khoán có tương quan nghịch chiều mạnh mẽ (Negative Correlation). Khi NHNN hạ lãi suất tái cấp vốn và trần lãi suất huy động, chi phí lãi vay của các doanh nghiệp niêm yết giảm xuống giúp cải thiện lợi nhuận (EPS tăng), đồng thời dòng tiền tiết kiệm cá nhân rút khỏi kênh ngân hàng để tìm kiếm tỷ suất sinh lời hấp dẫn hơn trên sàn chứng khoán, thúc đẩy thanh khoản và định giá P/E của toàn thị trường VN-Index mở rộng."
+  }
+]

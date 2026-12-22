@@ -1,0 +1,197 @@
+{
+  "architecture": "Multimodal FT-Transformer + Noisy Top-2 Sparse MoE (4 Experts)",
+  "total_params": 413110,
+  "active_experts_per_token": "2 / 4 (50% sparse activation)",
+  "datasets_combined": {
+    "Pima_Biometric": 768,
+    "Early_Symptoms_520": 520,
+    "Iraqi_Lab_HbA1c": 1000,
+    "US_EHR_100k": 35000,
+    "CDC_BRFSS_253k": 25000
+  },
+  "train_samples": 49830,
+  "test_samples": 12458,
+  "training_time_s": 652.7,
+  "overall_test_metrics": {
+    "Accuracy": 0.9229,
+    "Precision": 0.789,
+    "Recall": 0.5351,
+    "F1": 0.6377,
+    "ROC_AUC": 0.93
+  },
+  "per_cohort_test_metrics": {
+    "Pima_Biometric": {
+      "Accuracy": 0.7273,
+      "Precision": 0.6304,
+      "Recall": 0.537,
+      "F1": 0.58,
+      "ROC_AUC": 0.8065
+    },
+    "Early_Symptoms_520": {
+      "Accuracy": 0.9808,
+      "Precision": 0.9844,
+      "Recall": 0.9844,
+      "F1": 0.9844,
+      "ROC_AUC": 0.9996
+    },
+    "Iraqi_Lab_HbA1c": {
+      "Accuracy": 0.98,
+      "Precision": 0.9769,
+      "Recall": 1.0,
+      "F1": 0.9883,
+      "ROC_AUC": 0.9979
+    },
+    "US_EHR_100k": {
+      "Accuracy": 0.9716,
+      "Precision": 0.9692,
+      "Recall": 0.6874,
+      "F1": 0.8043,
+      "ROC_AUC": 0.9735
+    },
+    "CDC_BRFSS_253k": {
+      "Accuracy": 0.8574,
+      "Precision": 0.4781,
+      "Recall": 0.2511,
+      "F1": 0.3293,
+      "ROC_AUC": 0.8104
+    }
+  },
+  "pima_comparison": {
+    "LogisticRegression": {
+      "Accuracy": 0.7078,
+      "Precision": 0.6,
+      "Recall": 0.5,
+      "F1": 0.5455,
+      "ROC_AUC": 0.813
+    },
+    "RandomForest": {
+      "Accuracy": 0.7338,
+      "Precision": 0.6585,
+      "Recall": 0.5,
+      "F1": 0.5684,
+      "ROC_AUC": 0.8104
+    },
+    "Legacy_DeepMLP_4Layer": {
+      "Accuracy": 0.6948,
+      "Precision": 0.5897,
+      "Recall": 0.4259,
+      "F1": 0.4946,
+      "ROC_AUC": 0.7624
+    },
+    "MoE_Transformer_V2": {
+      "Accuracy": 0.7273,
+      "Precision": 0.6304,
+      "Recall": 0.537,
+      "F1": 0.58,
+      "ROC_AUC": 0.8065
+    }
+  },
+  "cohort_expert_routing_pct": {
+    "Pima_Biometric": {
+      "Expert 0 (Đường huyết & HbA1c)": 15.3,
+      "Expert 1 (Chuyển hóa & BMI/Thể trạng)": 57.62,
+      "Expert 2 (Tim mạch & Bệnh nền)": 11.48,
+      "Expert 3 (Triệu chứng & Lối sống Đa phương thức)": 15.6
+    },
+    "Early_Symptoms_520": {
+      "Expert 0 (Đường huyết & HbA1c)": 16.53,
+      "Expert 1 (Chuyển hóa & BMI/Thể trạng)": 56.97,
+      "Expert 2 (Tim mạch & Bệnh nền)": 9.78,
+      "Expert 3 (Triệu chứng & Lối sống Đa phương thức)": 16.71
+    },
+    "Iraqi_Lab_HbA1c": {
+      "Expert 0 (Đường huyết & HbA1c)": 19.26,
+      "Expert 1 (Chuyển hóa & BMI/Thể trạng)": 56.45,
+      "Expert 2 (Tim mạch & Bệnh nền)": 7.39,
+      "Expert 3 (Triệu chứng & Lối sống Đa phương thức)": 16.89
+    },
+    "US_EHR_100k": {
+      "Expert 0 (Đường huyết & HbA1c)": 19.55,
+      "Expert 1 (Chuyển hóa & BMI/Thể trạng)": 56.69,
+      "Expert 2 (Tim mạch & Bệnh nền)": 7.43,
+      "Expert 3 (Triệu chứng & Lối sống Đa phương thức)": 16.33
+    },
+    "CDC_BRFSS_253k": {
+      "Expert 0 (Đường huyết & HbA1c)": 14.19,
+      "Expert 1 (Chuyển hóa & BMI/Thể trạng)": 57.13,
+      "Expert 2 (Tim mạch & Bệnh nền)": 12.53,
+      "Expert 3 (Triệu chứng & Lối sống Đa phương thức)": 16.15
+    }
+  },
+  "top_attention_tokens": {
+    "Text Tiền sử [HIST]": 0.1187,
+    "Huyết áp": 0.0692,
+    "Di truyền DPF": 0.0685,
+    "Insulin": 0.0684,
+    "Số lần mang thai": 0.0684,
+    "Text Triệu chứng [SYM]": 0.068,
+    "Vận động thể lực": 0.0582,
+    "Mỡ máu cao": 0.0577,
+    "HbA1c (%)": 0.0543,
+    "Glucose máu": 0.0539,
+    "Hút thuốc lá": 0.0485,
+    "Bệnh tim mạch": 0.044,
+    "Tăng huyết áp": 0.0438,
+    "Giới tính Nam": 0.0437,
+    "Chỉ số BMI": 0.0435,
+    "Tuổi": 0.0434
+  },
+  "history": {
+    "epoch": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "train_loss": [
+      0.2565,
+      0.2224,
+      0.2193,
+      0.2095,
+      0.2095,
+      0.2062,
+      0.1958,
+      0.1944,
+      0.1911,
+      0.1897,
+      0.1889,
+      0.1837
+    ],
+    "val_auc": [
+      0.9172,
+      0.9213,
+      0.9286,
+      0.93,
+      0.9227,
+      0.9292,
+      0.9297,
+      0.9307,
+      0.9297,
+      0.9295,
+      0.9285,
+      0.9293
+    ],
+    "val_acc": [
+      0.9193,
+      0.9181,
+      0.9246,
+      0.9229,
+      0.9217,
+      0.9245,
+      0.9253,
+      0.9246,
+      0.9256,
+      0.9253,
+      0.9253,
+      0.9251
+    ]
+  }
+}

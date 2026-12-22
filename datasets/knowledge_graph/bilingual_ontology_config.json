@@ -1,0 +1,544 @@
+{
+  "version": "2.0",
+  "description": "Single Source of Truth cho toàn bộ ánh xạ song ngữ Việt - Anh giữa Neo4j KG, Hybrid GraphRAG (PDF/CSV), Multi-Agent và MoE Transformer V2.",
+  "concepts": [
+    {
+      "canonical_id": "suy thận",
+      "moe_concept_id": "concept_renal",
+      "moe_keywords": ["urea", "creatinine", "kidney", "egfr", "suy thận", "suy than", "thận"],
+      "aliases": ["suy thận", "suy than", "thận", "egfr", "creatinine", "lọc cầu thận", "loc cau than", "nephropathy", "renal", "kidney", "suy thận mạn", "suy than man", "ure", "urea"],
+      "pdf_entity_id": "Suy_than_man_eGFR_duoi_30",
+      "pdf_en_keywords": ["kidney", "nephropathy", "renal", "egfr"],
+      "neo4j_aliases": {
+        "Suy_than_man_eGFR_duoi_30": ["suy thận", "thận", "nephropathy", "egfr"],
+        "Suy_than_nang_eGFR_duoi_30": ["suy thận nặng", "egfr dưới 30"],
+        "KB_NEPHROPATHY": ["bệnh thận", "suy thận", "nephropathy"],
+        "BIO_Cr": ["creatinine", "chức năng thận", "egfr", "thận"],
+        "BIO_Urea": ["urea", "urê máu", "ure"]
+      },
+      "vi_to_en": {
+        "suy thận": "kidney nephropathy renal egfr",
+        "chức năng thận": "kidney creatinine egfr"
+      }
+    },
+    {
+      "canonical_id": "metformin",
+      "moe_concept_id": null,
+      "aliases": ["metformin", "glucophage", "biguanide"],
+      "pdf_entity_id": "Metformin",
+      "pdf_en_keywords": ["metformin"],
+      "neo4j_aliases": {
+        "Metformin": ["metformin", "glucophage", "biguanide"],
+        "KB_DRUG_METFORMIN": ["metformin", "glucophage"],
+        "Metformin_Biguanide": ["metformin", "biguanide"]
+      },
+      "vi_to_en": {
+        "thuốc đầu tay": "metformin first-line type 2",
+        "chống chỉ định metformin": "metformin kidney egfr contraindication"
+      }
+    },
+    {
+      "canonical_id": "sglt2",
+      "moe_concept_id": null,
+      "aliases": ["sglt2", "empagliflozin", "dapagliflozin", "jardiance", "forxiga", "canagliflozin"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Empagliflozin": ["empagliflozin", "jardiance"],
+        "Empagliflozin_SGLT2i": ["sglt2", "empagliflozin", "dapagliflozin"],
+        "KB_DRUG_SGLT2I": ["sglt2", "empagliflozin", "dapagliflozin", "jardiance"]
+      },
+      "vi_to_en": {
+        "ức chế sglt2": "sglt2 empagliflozin kidney heart"
+      }
+    },
+    {
+      "canonical_id": "sulfonylurea",
+      "moe_concept_id": null,
+      "aliases": ["sulfonylurea", "diamicron", "gliclazide", "glimepiride", "glipizide", "glyburide"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Glimepiride": ["glimepiride"],
+        "Glipizide": ["glipizide"],
+        "Glyburide": ["glyburide"],
+        "Gliclazide_Sulfonylurea": ["gliclazide", "diamicron", "sulfonylurea"],
+        "KB_DRUG_SU": ["sulfonylurea", "gliclazide", "glimepiride"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "insulin",
+      "moe_concept_id": null,
+      "aliases": ["insulin", "tiêm insulin", "tiem insulin", "nph", "glargine", "novorapid", "lantus"],
+      "pdf_entity_id": "Insulin",
+      "pdf_en_keywords": ["insulin"],
+      "neo4j_aliases": {
+        "Insulin": ["insulin", "tiêm insulin"],
+        "KB_DRUG_INSULIN": ["insulin"],
+        "Insulin_Lieu_Phap": ["liệu pháp insulin", "insulin"]
+      },
+      "vi_to_en": {
+        "tiêm insulin": "insulin injection glucose"
+      }
+    },
+    {
+      "canonical_id": "glp1",
+      "moe_concept_id": null,
+      "aliases": ["glp-1", "glp1", "semaglutide", "liraglutide", "ozempic", "rybelsus", "victoza"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Semaglutide": ["semaglutide", "ozempic"],
+        "Semaglutide_GLP1RA": ["glp-1", "glp1", "semaglutide", "liraglutide"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "acarbose",
+      "moe_concept_id": null,
+      "aliases": ["acarbose", "glucobay", "pioglitazone", "rosiglitazone", "repaglinide", "sitagliptin", "dpp-4", "dpp4", "januvia"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Acarbose": ["acarbose", "glucobay"],
+        "Pioglitazone": ["pioglitazone"],
+        "Rosiglitazone": ["rosiglitazone"],
+        "Repaglinide": ["repaglinide"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "hạ đường",
+      "moe_concept_id": null,
+      "aliases": ["hạ đường", "ha duong", "run rẩy", "run ray", "vã mồ hôi", "va mo hoi", "bủn rủn", "bun run", "đường huyết thấp", "duong huyet thap", "rule 15", "quy tắc 15", "hypoglycemia"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Ha_duong_huyet_cap": ["hạ đường huyết cấp", "hypoglycemia"],
+        "Ha_duong_huyet_cap_tinh": ["hạ đường huyết", "run rẩy", "vã mồ hôi"],
+        "KB_HYPO_EMERGENCY": ["hạ đường", "hypoglycemia", "rule 15"],
+        "KB_RULE_15": ["quy tắc 15", "rule 15"],
+        "Quy_tac_15_15_cap_cuu": ["quy tắc 15-15", "quy tắc 15"]
+      },
+      "vi_to_en": {
+        "hạ đường huyết": "low blood sugar hypoglycemia",
+        "đường huyết thấp": "low blood sugar hypoglycemia"
+      }
+    },
+    {
+      "canonical_id": "ceton",
+      "moe_concept_id": null,
+      "aliases": ["ceton", "toan ceton", "dka", "hhs", "hôn mê", "hon me", "ketoacidosis"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Nhiem_toan_ceton_DKA": ["ceton", "toan ceton", "dka"],
+        "KB_DKA_EMERGENCY": ["dka", "toan ceton", "cấp cứu"],
+        "Tang_ap_luc_tham_thau_HHS": ["hhs", "tăng áp lực thẩm thấu"]
+      },
+      "vi_to_en": {
+        "nhiễm toan ceton": "diabetic ketoacidosis dka"
+      }
+    },
+    {
+      "canonical_id": "hba1c",
+      "moe_concept_id": null,
+      "aliases": ["hba1c", "a1c", "fpg", "glucose lúc đói", "glucose luc doi", "đường huyết lúc đói", "duong huyet luc doi", "ogtt", "xét nghiệm", "xet nghiem", "chẩn đoán", "chan doan"],
+      "pdf_entity_id": "BIO_HbA1c",
+      "pdf_en_keywords": ["a1c", "hba1c", "glycated hemoglobin"],
+      "neo4j_aliases": {
+        "BIO_HbA1c": ["hba1c", "a1c"],
+        "HbA1c_Duoi_7_Phan_Tram": ["hba1c dưới 7", "a1c target"]
+      },
+      "vi_to_en": {
+        "hba1c": "a1c glycated hemoglobin",
+        "tiêu chuẩn chẩn đoán": "diagnose diabetes a1c fasting blood sugar"
+      }
+    },
+    {
+      "canonical_id": "glucose",
+      "moe_concept_id": null,
+      "aliases": ["glucose", "đường huyết", "duong huyet", "blood sugar", "chỉ số đường", "chi so duong"],
+      "pdf_entity_id": "BIO_Glucose",
+      "pdf_en_keywords": ["blood glucose", "blood sugar", "fasting glucose", "mg/dl"],
+      "neo4j_aliases": {
+        "BIO_Glucose": ["glucose", "đường huyết", "blood sugar"],
+        "Glucose_Doi_80_Den_130_mg_dL": ["đường huyết đói", "glucose đói"]
+      },
+      "vi_to_en": {
+        "đường huyết": "blood sugar glucose"
+      }
+    },
+    {
+      "canonical_id": "tiểu nhiều",
+      "moe_concept_id": "concept_polyuria",
+      "moe_keywords": ["polyuria", "tiểu nhiều", "tieu nhieu", "đi tiểu đêm", "di tieu dem"],
+      "aliases": ["tiểu nhiều", "tieu nhieu", "đi tiểu đêm", "di tieu dem", "polyuria", "4 nhiều", "4 nhieu"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_Polyuria": ["tiểu nhiều", "polyuria", "đi tiểu đêm"],
+        "Tieu_nhieu": ["tiểu nhiều", "đi tiểu nhiều"]
+      },
+      "vi_to_en": {
+        "tiểu nhiều": "urine diabetes symptoms"
+      }
+    },
+    {
+      "canonical_id": "khát nhiều",
+      "moe_concept_id": "concept_polydipsia",
+      "moe_keywords": ["polydipsia", "khát nhiều", "khat nhieu", "uống nhiều", "uong nhieu", "thirsty"],
+      "aliases": ["khát nhiều", "khat nhieu", "uống nhiều", "uong nhieu", "khát nước", "khat nuoc", "polydipsia", "thirsty"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_Polydipsia": ["khát nhiều", "uống nhiều", "polydipsia"],
+        "Khat_uong_nhieu": ["khát uống nhiều", "uống nhiều"]
+      },
+      "vi_to_en": {
+        "khát nhiều": "thirsty diabetes"
+      }
+    },
+    {
+      "canonical_id": "ăn nhiều",
+      "moe_concept_id": "concept_polyphagia",
+      "moe_keywords": ["polyphagia", "ăn nhiều", "an nhieu", "nhanh đói", "nhanh doi"],
+      "aliases": ["ăn nhiều", "an nhieu", "nhanh đói", "nhanh doi", "thèm ăn", "them an", "polyphagia"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_Polyphagia": ["ăn nhiều", "nhanh đói", "polyphagia"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "sụt cân",
+      "moe_concept_id": "concept_weight_loss",
+      "moe_keywords": ["sudden weight loss", "weight loss", "sụt cân", "sut can", "sút cân"],
+      "aliases": ["sụt cân", "sut can", "sút cân", "giảm cân bất thường", "weight loss", "sudden weight loss"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_sudden_weight_loss": ["sụt cân", "sút cân", "weight loss"],
+        "Sut_can_nhanh": ["sụt cân nhanh", "sụt cân"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "mệt mỏi",
+      "moe_concept_id": "concept_weakness",
+      "moe_keywords": ["weakness", "fatigue", "mệt mỏi", "met moi", "suy nhược", "uể oải"],
+      "aliases": ["mệt mỏi", "met moi", "suy nhược", "suy nhuoc", "uể oải", "weakness", "fatigue"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_weakness": ["mệt mỏi", "suy nhược", "weakness"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "nhìn mờ",
+      "moe_concept_id": "concept_blurring",
+      "moe_keywords": ["visual blurring", "blurry", "nhìn mờ", "nhin mo", "mờ mắt"],
+      "aliases": ["nhìn mờ", "nhin mo", "mờ mắt", "mo mat", "võng mạc", "vong mac", "mắt", "retinopathy", "visual blurring"],
+      "pdf_entity_id": "Vong_mac_dai_thao_duong",
+      "pdf_en_keywords": ["eye", "retinopathy", "vision", "blindness"],
+      "neo4j_aliases": {
+        "SYM_visual_blurring": ["nhìn mờ", "mờ mắt", "blurring"],
+        "Vong_mac_dai_thao_duong": ["võng mạc", "mắt", "retinopathy"],
+        "KB_RETINOPATHY": ["võng mạc", "mắt mờ", "retinopathy"]
+      },
+      "vi_to_en": {
+        "võng mạc": "eye retinopathy vision blindness",
+        "mờ mắt": "eye vision blurring"
+      }
+    },
+    {
+      "canonical_id": "lâu lành",
+      "moe_concept_id": "concept_delayed_healing",
+      "moe_keywords": ["delayed healing", "lâu lành", "lau lanh", "vết thương", "loét chân", "loet chan"],
+      "aliases": ["lâu lành", "lau lanh", "vết thương", "vet thuong", "loét chân", "loet chan", "bàn chân", "ban chan", "delayed healing", "foot ulcer"],
+      "pdf_entity_id": "Ban_chan_dai_thao_duong",
+      "pdf_en_keywords": ["foot", "feet", "neuropathy", "nerve", "amputation"],
+      "neo4j_aliases": {
+        "Ban_chan_dai_thao_duong": ["bàn chân", "loét chân", "neuropathy"],
+        "KB_FOOT_ULCER": ["loét bàn chân", "vết thương lâu lành"],
+        "SYM_delayed_healing": ["lâu lành", "vết thương"]
+      },
+      "vi_to_en": {
+        "bàn chân": "foot feet neuropathy nerve",
+        "loét chân": "foot ulcer feet"
+      }
+    },
+    {
+      "canonical_id": "tê bì",
+      "moe_concept_id": "concept_neuropathy",
+      "moe_keywords": ["partial paresis", "numbness", "tê bì", "te bi", "châm chích", "chân tay"],
+      "aliases": ["tê bì", "te bi", "châm chích", "cham chich", "chân tay", "yếu liệt", "partial paresis", "numbness", "neuropathy"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_partial_paresis": ["tê bì", "yếu liệt", "partial paresis"],
+        "Te_bi_va_di_cam_ban_chan": ["tê bì", "dị cảm bàn chân"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "ngứa",
+      "moe_concept_id": "concept_itching",
+      "moe_keywords": ["itching", "genital thrush", "ngứa", "ngua", "nấm"],
+      "aliases": ["ngứa", "ngua", "nấm", "viêm nấm", "itching", "genital thrush"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "SYM_Itching": ["ngứa", "itching"],
+        "SYM_Genital_thrush": ["nấm", "genital thrush"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "tăng huyết áp",
+      "moe_concept_id": "concept_hypertension",
+      "moe_keywords": ["hypertension", "highbp", "high blood pressure", "tăng huyết áp", "tang huyet ap"],
+      "aliases": ["tăng huyết áp", "tang huyet ap", "huyết áp cao", "huyet ap cao", "huyết áp", "huyet ap", "hypertension", "highbp", "blood pressure"],
+      "pdf_entity_id": "COM_Hypertension",
+      "pdf_en_keywords": ["blood pressure", "hypertension", "mmhg"],
+      "neo4j_aliases": {
+        "COM_Hypertension": ["tăng huyết áp", "huyết áp cao", "hypertension", "highbp"],
+        "Huyet_Ap_Duoi_130_80_mmHg": ["huyết áp", "130/80"]
+      },
+      "vi_to_en": {
+        "tăng huyết áp": "blood pressure hypertension",
+        "huyết áp": "blood pressure hypertension"
+      }
+    },
+    {
+      "canonical_id": "tim mạch",
+      "moe_concept_id": "concept_heart",
+      "moe_keywords": ["heart disease", "coronary", "tim mạch", "tim mach", "nhồi máu", "suy tim"],
+      "aliases": ["tim mạch", "tim mach", "nhồi máu", "nhoi mau", "suy tim", "mạch vành", "mach vanh", "đột quỵ", "dot quy", "tai biến", "heart disease", "coronary", "stroke"],
+      "pdf_entity_id": "COM_Heart_Disease",
+      "pdf_en_keywords": ["heart disease", "cardiovascular", "heart attack"],
+      "neo4j_aliases": {
+        "COM_Heart_Disease": ["tim mạch", "nhồi máu cơ tim", "heart disease", "suy tim"],
+        "COM_Stroke": ["đột quỵ", "tai biến", "stroke"],
+        "KB_CVD_CAD": ["tim mạch", "mạch vành", "suy tim"]
+      },
+      "vi_to_en": {
+        "tim mạch": "heart disease cardiovascular",
+        "đột quỵ": "stroke heart attack"
+      }
+    },
+    {
+      "canonical_id": "mỡ máu",
+      "moe_concept_id": "concept_cholesterol",
+      "moe_keywords": ["highchol", "cholesterol", "mỡ máu", "mo mau", "triglyceride"],
+      "aliases": ["mỡ máu", "mo mau", "cholesterol", "triglyceride", "ldl", "hdl", "rối loạn lipid", "highchol"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "COM_High_Cholesterol": ["cholesterol", "mỡ máu", "rối loạn lipid"],
+        "BIO_TG": ["triglyceride", "mỡ máu"],
+        "BIO_Chol": ["cholesterol"],
+        "BIO_LDL": ["ldl", "mỡ xấu"],
+        "BIO_HDL": ["hdl", "mỡ tốt"]
+      },
+      "vi_to_en": {
+        "mỡ máu": "cholesterol ldl hdl"
+      }
+    },
+    {
+      "canonical_id": "béo phì",
+      "moe_concept_id": "concept_obesity",
+      "moe_keywords": ["obesity", "overweight", "béo phì", "beo phi", "thừa cân", "thua can"],
+      "aliases": ["béo phì", "beo phi", "thừa cân", "thua can", "chỉ số khối", "bmi", "obesity", "overweight"],
+      "pdf_entity_id": "SYM_Obesity",
+      "pdf_en_keywords": ["obesity", "overweight", "weight loss", "bmi"],
+      "neo4j_aliases": {
+        "SYM_Obesity": ["béo phì", "thừa cân", "obesity"],
+        "BIO_BMI": ["bmi", "chỉ số khối"],
+        "Beo_phi_va_thua_can": ["béo phì", "thừa cân"]
+      },
+      "vi_to_en": {
+        "béo phì": "obesity weight bmi"
+      }
+    },
+    {
+      "canonical_id": "vận động",
+      "moe_concept_id": "concept_exercise",
+      "moe_keywords": ["physactivity", "physical activity", "exercise", "vận động", "van dong", "tập thể dục", "đi bộ"],
+      "aliases": ["vận động", "van dong", "tập thể dục", "tap the duc", "thể lực", "the luc", "đi bộ", "di bo", "exercise", "physical activity", "lối sống"],
+      "pdf_entity_id": "LIFE_Physical_Activity",
+      "pdf_en_keywords": ["physical activity", "exercise", "walking", "active"],
+      "neo4j_aliases": {
+        "LIFE_Physical_Activity": ["vận động", "tập thể dục", "thể lực", "physical activity"],
+        "Di_bo_nhanh_150_phut_tuan": ["đi bộ", "150 phút"]
+      },
+      "vi_to_en": {
+        "vận động": "physical activity exercise",
+        "thể lực": "physical activity exercise"
+      }
+    },
+    {
+      "canonical_id": "hút thuốc",
+      "moe_concept_id": "concept_smoking",
+      "moe_keywords": ["smoker", "smoking", "hút thuốc", "hut thuoc", "thuốc lá"],
+      "aliases": ["hút thuốc", "hut thuoc", "thuốc lá", "thuoc la", "smoking", "smoker"],
+      "pdf_entity_id": "LIFE_Smoking",
+      "pdf_en_keywords": ["smoking", "smoke", "tobacco"],
+      "neo4j_aliases": {
+        "LIFE_Smoking": ["hút thuốc", "thuốc lá", "smoking"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "biến chứng",
+      "moe_concept_id": null,
+      "aliases": ["biến chứng", "bien chung", "complication", "mạch máu nhỏ", "mạch máu lớn"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {},
+      "vi_to_en": {
+        "biến chứng": "complications eye kidney heart nerve"
+      }
+    },
+    {
+      "canonical_id": "thịt",
+      "moe_concept_id": null,
+      "aliases": ["thịt", "ăn thịt", "thịt lợn", "thịt bò", "thịt gà", "thịt nạc", "protein", "đạm", "cá", "cá hồi"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {},
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "gạo lứt",
+      "moe_concept_id": null,
+      "aliases": ["gạo lứt", "cơm lứt", "cơm gạo lứt"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Gao_lut_do": ["gạo lứt", "cơm lứt"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "yến mạch",
+      "moe_concept_id": null,
+      "aliases": ["yến mạch", "oatmeal"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Yen_mach_nguyen_cam": ["yến mạch", "oatmeal"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "khoai lang",
+      "moe_concept_id": null,
+      "aliases": ["khoai lang"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {},
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "bánh mì",
+      "moe_concept_id": null,
+      "aliases": ["bánh mì", "bánh ngọt", "tinh bột trắng"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Banh_mi_trang_tinh_che": ["bánh mì", "tinh bột trắng"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "xôi",
+      "moe_concept_id": null,
+      "aliases": ["xôi", "gạo nếp"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "KB_FOOD_STICKY_RICE": ["xôi", "gạo nếp"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "nước ngọt",
+      "moe_concept_id": null,
+      "aliases": ["nước ngọt", "trà sữa", "nước có gas", "đường ngọt"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "KB_FOOD_SODA": ["nước ngọt", "nước có gas", "soda"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "gi",
+      "moe_concept_id": null,
+      "aliases": ["chỉ số gi", "gi thấp", "thực đơn", "ăn gì", "kiêng gì", "dinh dưỡng", "ăn uống"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "KB_FOOD_BROCCOLI": ["bông cải", "rau xanh", "dinh dưỡng"]
+      },
+      "vi_to_en": {
+        "ăn uống": "healthy eating food meal",
+        "dinh dưỡng": "healthy eating meal plan food"
+      }
+    },
+    {
+      "canonical_id": "tiền đái tháo đường",
+      "moe_concept_id": null,
+      "aliases": ["tiền đái tháo đường", "tien dai thao duong", "tiền tiểu đường", "tien tieu duong", "prediabetes", "100-125"],
+      "pdf_entity_id": "Prediabetes",
+      "pdf_en_keywords": ["prediabetes", "tiền đái tháo đường"],
+      "neo4j_aliases": {
+        "Prediabetes": ["tiền đái tháo đường", "tiền tiểu đường", "prediabetes"],
+        "KB_PREDIABETES": ["tiền đái tháo đường", "prediabetes"]
+      },
+      "vi_to_en": {
+        "tiền đái tháo đường": "prediabetes"
+      }
+    },
+    {
+      "canonical_id": "type 1",
+      "moe_concept_id": null,
+      "aliases": ["type 1", "tuýp 1", "tuyp 1", "týp 1", "tế bào beta"],
+      "pdf_entity_id": null,
+      "pdf_en_keywords": [],
+      "neo4j_aliases": {
+        "Dai_thao_duong_Type_1": ["type 1", "tuýp 1", "týp 1"],
+        "KB_DIAB_TYPE1": ["type 1", "tuýp 1", "tự miễn"]
+      },
+      "vi_to_en": {}
+    },
+    {
+      "canonical_id": "type 2",
+      "moe_concept_id": null,
+      "aliases": ["type 2", "tuýp 2", "tuyp 2", "týp 2", "đái tháo đường", "dai thao duong", "tiểu đường", "tieu duong"],
+      "pdf_entity_id": "Diabetes_Mellitus",
+      "pdf_en_keywords": ["diabetes", "type 2", "type 1", "hyperglycemia", "đái tháo đường"],
+      "neo4j_aliases": {
+        "Diabetes_Mellitus": ["tiểu đường", "đái tháo đường", "diabetes"],
+        "Dai_thao_duong_Type_2": ["type 2", "tuýp 2", "týp 2"],
+        "KB_DIAB_TYPE2": ["type 2", "tuýp 2", "tiểu đường"]
+      },
+      "vi_to_en": {
+        "thống kê": "diabetes statistics prevalence adults",
+        "đái tháo đường": "diabetes type 2 a1c",
+        "tiểu đường": "diabetes type 2 a1c"
+      }
+    }
+  ],
+  "extra_pdf_entity_bridges": {
+    "COM_Stroke": ["stroke"],
+    "Acarbose": ["acarbose"],
+    "SYM_Polyuria": ["polyuria", "frequent urination"],
+    "SYM_Polydipsia": ["polydipsia", "excessive thirst"]
+  }
+}
+

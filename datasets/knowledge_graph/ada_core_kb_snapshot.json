@@ -1,0 +1,582 @@
+{
+  "nodes": [
+    {
+      "id": "KB_DIAB_TYPE2",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Đái tháo đường Type 2",
+        "description": "Rối loạn chuyển hóa đặc trưng bởi đề kháng insulin phối hợp suy giảm tiết insulin tương đối",
+        "id": "KB_DIAB_TYPE2",
+        "type": "Disease",
+        "category": "Endocrine"
+      }
+    },
+    {
+      "id": "KB_DIAB_TYPE1",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Đái tháo đường Type 1",
+        "description": "Bệnh tự miễn phá hủy tế bào beta đảo tụy dẫn đến thiếu hụt insulin tuyệt đối",
+        "id": "KB_DIAB_TYPE1",
+        "type": "Disease",
+        "category": "Endocrine"
+      }
+    },
+    {
+      "id": "KB_PREDIABETES",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Tiền đái tháo đường (Prediabetes)",
+        "description": "HbA1c từ 5.7 - 6.4% hoặc Glucose đói 100 - 125 mg/dL, có thể đảo ngược bằng lối sống",
+        "id": "KB_PREDIABETES",
+        "type": "Condition",
+        "category": "Endocrine"
+      }
+    },
+    {
+      "id": "KB_HYPO_EMERGENCY",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Hạ đường huyết cấp cứu (<70 mg/dL)",
+        "description": "Nồng độ glucose máu giảm dưới 70 mg/dL (3.9 mmol/L), nguy cơ tổn thương não cấp",
+        "id": "KB_HYPO_EMERGENCY",
+        "type": "Emergency",
+        "category": "Vitals"
+      }
+    },
+    {
+      "id": "KB_DKA_EMERGENCY",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Nhiễm toan ceton đái tháo đường (DKA)",
+        "description": "Cấp cứu nội khoa do thiếu insulin nặng dẫn đến tích tụ thể ceton và toan chuyển hóa",
+        "id": "KB_DKA_EMERGENCY",
+        "type": "Emergency",
+        "category": "AcuteComplication"
+      }
+    },
+    {
+      "id": "KB_NEPHROPATHY",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Bệnh thận đái tháo đường (Suy thận mạn)",
+        "description": "Tổn thương màng đáy cầu thận gây microalbumin niệu tiến triển suy giảm độ lọc cầu thận eGFR",
+        "id": "KB_NEPHROPATHY",
+        "type": "Complication",
+        "category": "Microvascular"
+      }
+    },
+    {
+      "id": "KB_RETINOPATHY",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Bệnh võng mạc đái tháo đường",
+        "description": "Tổn thương mao mạch đáy mắt gây phù hoàng điểm, xuất huyết và nguy cơ mù lòa",
+        "id": "KB_RETINOPATHY",
+        "type": "Complication",
+        "category": "Microvascular"
+      }
+    },
+    {
+      "id": "KB_NEUROPATHY",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Bệnh thần kinh ngoại biên đái tháo đường",
+        "description": "Mất cảm giác bảo vệ đau nóng lạnh ở bàn chân, dị cảm châm chích đầu ngón",
+        "id": "KB_NEUROPATHY",
+        "type": "Complication",
+        "category": "Microvascular"
+      }
+    },
+    {
+      "id": "KB_FOOT_ULCER",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Loét bàn chân đái tháo đường",
+        "description": "Hậu quả phối hợp của mất cảm giác thần kinh và thiếu máu nuôi cục bộ, nguy cơ đoạn chi",
+        "id": "KB_FOOT_ULCER",
+        "type": "Complication",
+        "category": "Surgical"
+      }
+    },
+    {
+      "id": "KB_CVD_CAD",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Biến chứng tim mạch & Xơ vữa mạch vành",
+        "description": "Tăng nguy cơ nhồi máu cơ tim, đột quỵ và suy tim sung huyết gấp 2-4 lần",
+        "id": "KB_CVD_CAD",
+        "type": "Complication",
+        "category": "Macrovascular"
+      }
+    },
+    {
+      "id": "KB_DRUG_METFORMIN",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Metformin (Biguanide)",
+        "description": "Thuốc lựa chọn đầu tay (First-line) hạ đường huyết không gây tăng cân và không gây hạ đường huyết đơn độc",
+        "id": "KB_DRUG_METFORMIN",
+        "type": "Medication",
+        "category": "OralHypoglycemic"
+      }
+    },
+    {
+      "id": "KB_DRUG_SGLT2I",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Thuốc ức chế SGLT2 (Empagliflozin / Dapagliflozin)",
+        "description": "Đào thải đường qua nước tiểu, ưu tiên hàng đầu trên bệnh nhân có suy tim hoặc bệnh thận mạn",
+        "id": "KB_DRUG_SGLT2I",
+        "type": "Medication",
+        "category": "OralHypoglycemic"
+      }
+    },
+    {
+      "id": "KB_DRUG_SU",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Thuốc Sulfonylurea (Gliclazide / Glimepiride)",
+        "description": "Kích thích tế bào beta tụy tiết insulin, nguy cơ gây hạ đường huyết kéo dài và tăng cân",
+        "id": "KB_DRUG_SU",
+        "type": "Medication",
+        "category": "OralHypoglycemic"
+      }
+    },
+    {
+      "id": "KB_DRUG_INSULIN",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Insulin (NPH / Glargine / Aspart)",
+        "description": "Hạ đường huyết mạnh nhất, bắt buộc cho Type 1 và Type 2 thất bại thuốc uống hoặc suy thận nặng",
+        "id": "KB_DRUG_INSULIN",
+        "type": "Medication",
+        "category": "Injectable"
+      }
+    },
+    {
+      "id": "KB_DRUG_GLP1RA",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Đồng vận thụ thể GLP-1 (Liraglutide / Semaglutide)",
+        "description": "Kích thích tiết insulin phụ thuộc glucose, làm chậm vơi dạ dày và giảm cân rõ rệt",
+        "id": "KB_DRUG_GLP1RA",
+        "type": "Medication",
+        "category": "Injectable"
+      }
+    },
+    {
+      "id": "KB_RENAL_SEVERE_EGFR30",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Suy thận nặng (eGFR < 30 mL/phút/1.73m2)",
+        "description": "Độ lọc cầu thận giảm nặng, thận mất khả năng bài tiết thuốc và acid",
+        "id": "KB_RENAL_SEVERE_EGFR30",
+        "type": "Contraindication",
+        "category": "Renal"
+      }
+    },
+    {
+      "id": "KB_RENAL_MODERATE_EGFR45",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Suy thận trung bình (eGFR 30 - 44 mL/phút/1.73m2)",
+        "description": "Cần giảm liều thuốc 50% và theo dõi chức năng thận định kỳ mỗi 3 tháng",
+        "id": "KB_RENAL_MODERATE_EGFR45",
+        "type": "Contraindication",
+        "category": "Renal"
+      }
+    },
+    {
+      "id": "KB_LACTIC_ACIDOSIS",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Nhiễm toan Acid Lactic do thuốc",
+        "description": "Biến chứng ngộ độc cực hiếm nhưng tỷ lệ tử vong > 50% khi dùng Metformin trên nền suy thận nặng",
+        "id": "KB_LACTIC_ACIDOSIS",
+        "type": "AdverseEvent",
+        "category": "Toxicity"
+      }
+    },
+    {
+      "id": "KB_RULE_15",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Phác đồ Cấp cứu Quy tắc 15 (Rule of 15)",
+        "description": "Bổ sung 15g đường hấp thu nhanh -> Nghỉ 15 phút đo lại -> Lặp lại nếu glucose vẫn dưới 70 mg/dL",
+        "id": "KB_RULE_15",
+        "type": "Protocol",
+        "category": "Emergency"
+      }
+    },
+    {
+      "id": "KB_FOOD_BROWN_RICE",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Cơm gạo lứt",
+        "description": "Chỉ số GI = 50 (Thấp), giàu chất xơ cám và khoáng chất, làm chậm tốc độ hấp thu đường",
+        "id": "KB_FOOD_BROWN_RICE",
+        "type": "Food",
+        "category": "Carbohydrate"
+      }
+    },
+    {
+      "id": "KB_FOOD_OATMEAL",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Yến mạch nguyên cám",
+        "description": "Chỉ số GI = 45 (Thấp), giàu chất xơ hòa tan beta-glucan giúp giảm cholesterol và đề kháng insulin",
+        "id": "KB_FOOD_OATMEAL",
+        "type": "Food",
+        "category": "Carbohydrate"
+      }
+    },
+    {
+      "id": "KB_FOOD_SWEET_POTATO",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Khoai lang luộc",
+        "description": "Chỉ số GI = 48 (Thấp), chứa tinh bột kháng tiêu hóa chậm, no lâu và không gây vọt đường huyết",
+        "id": "KB_FOOD_SWEET_POTATO",
+        "type": "Food",
+        "category": "Carbohydrate"
+      }
+    },
+    {
+      "id": "KB_FOOD_BROCCOLI",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Bông cải xanh (Broccoli)",
+        "description": "Chỉ số GI = 15 (Rất thấp), giàu sulforaphane chống oxy hóa và cải thiện độ nhạy insulin",
+        "id": "KB_FOOD_BROCCOLI",
+        "type": "Food",
+        "category": "Vegetable"
+      }
+    },
+    {
+      "id": "KB_FOOD_SALMON",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Cá hồi áp chảo / hấp",
+        "description": "Chỉ số GI = 0 (Không chứa đường), dồi dào acid béo Omega-3 bảo vệ tim mạch",
+        "id": "KB_FOOD_SALMON",
+        "type": "Food",
+        "category": "Protein"
+      }
+    },
+    {
+      "id": "KB_FOOD_WHITE_BREAD",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Bánh mì trắng / Bánh mì ngọt",
+        "description": "Chỉ số GI = 75 (Cao), tinh bột tinh chế phân giải cực nhanh thành glucose, gây vọt đỉnh đường huyết",
+        "id": "KB_FOOD_WHITE_BREAD",
+        "type": "Food",
+        "category": "Carbohydrate"
+      }
+    },
+    {
+      "id": "KB_FOOD_STICKY_RICE",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Xôi nếp / Bánh nếp",
+        "description": "Chỉ số GI = 85 (Rất cao), 100% amylopectin phân nhánh khiến enzyme thủy phân tức thì",
+        "id": "KB_FOOD_STICKY_RICE",
+        "type": "Food",
+        "category": "Carbohydrate"
+      }
+    },
+    {
+      "id": "KB_FOOD_SODA",
+      "labels": [
+        "MedicalEntity",
+        "MedicalKnowledgeEntity"
+      ],
+      "props": {
+        "name": "Nước ngọt có gas / Trà sữa ngọt",
+        "description": "Chỉ số GI = 80 (Rất cao), chứa siro ngô giàu fructose (HFCS) gây tăng mỡ nội tạng và kháng insulin",
+        "id": "KB_FOOD_SODA",
+        "type": "Food",
+        "category": "Beverage"
+      }
+    }
+  ],
+  "rels": [
+    {
+      "src": "KB_DIAB_TYPE2",
+      "type": "NGUY_CO_BIEN_CHUNG",
+      "dst": "KB_NEPHROPATHY",
+      "props": {
+        "description": "Khoảng 40% bệnh nhân đái tháo đường tiến triển bệnh thận mạn nếu đường huyết không được kiểm soát tốt",
+        "source": "IDF Diabetes Atlas 2023"
+      }
+    },
+    {
+      "src": "KB_DIAB_TYPE2",
+      "type": "NGUY_CO_BIEN_CHUNG",
+      "dst": "KB_RETINOPATHY",
+      "props": {
+        "description": "Nguyên nhân hàng đầu gây giảm thị lực và mù lòa ở người trong độ tuổi lao động",
+        "source": "ADA 2024"
+      }
+    },
+    {
+      "src": "KB_DIAB_TYPE2",
+      "type": "NGUY_CO_BIEN_CHUNG",
+      "dst": "KB_FOOT_ULCER",
+      "props": {
+        "description": "Mất cảm giác bàn chân khiến vết thương nhỏ bị bỏ sót, dễ hoại tử và dẫn đến nguy cơ cắt cụt chi",
+        "source": "IWGDF 2023"
+      }
+    },
+    {
+      "src": "KB_DIAB_TYPE2",
+      "type": "NGUY_CO_BIEN_CHUNG",
+      "dst": "KB_CVD_CAD",
+      "props": {
+        "description": "Biến chứng tim mạch là nguyên nhân gây tử vong hàng đầu (>60%) ở bệnh nhân đái tháo đường Type 2",
+        "source": "AHA/ADA Consensus"
+      }
+    },
+    {
+      "src": "KB_HYPO_EMERGENCY",
+      "type": "XU_TRI_THEO_QUY_TAC",
+      "dst": "KB_RULE_15",
+      "props": {
+        "description": "Uống ngay 15g đường nhanh (3 viên đường / 150ml nước ngọt), nghỉ ngơi và đo lại sau 15 phút",
+        "source": "ADA Clinical Guideline 2024"
+      }
+    },
+    {
+      "src": "KB_DRUG_METFORMIN",
+      "type": "DUOC_CHI_DINH_KHI",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Lựa chọn đầu tay (First-line) bắt buộc cho Đái tháo đường Type 2 khi HbA1c > 6.5%",
+        "source": "ADA 2024 / QĐ 5481/BYT"
+      }
+    },
+    {
+      "src": "KB_DRUG_METFORMIN",
+      "type": "CHONG_CHI_DINH_TUYET_DOI",
+      "dst": "KB_RENAL_SEVERE_EGFR30",
+      "props": {
+        "description": "Chống chỉ định tuyệt đối khi eGFR < 30 mL/phút/1.73m2 do nguy cơ tích tụ thuốc gây nhiễm toan lactic tử vong",
+        "source": "FDA Boxed Warning & ADA 2024"
+      }
+    },
+    {
+      "src": "KB_DRUG_METFORMIN",
+      "type": "CAN_CHINH_LIEU",
+      "dst": "KB_RENAL_MODERATE_EGFR45",
+      "props": {
+        "description": "Giảm 50% liều tối đa (tối đa 1000 mg/ngày) khi eGFR từ 30-44 mL/phút và theo dõi eGFR mỗi 3 tháng",
+        "source": "Bộ Y tế Việt Nam 2020"
+      }
+    },
+    {
+      "src": "KB_DRUG_METFORMIN",
+      "type": "NGUY_CO_TAI_BIEN",
+      "dst": "KB_LACTIC_ACIDOSIS",
+      "props": {
+        "description": "Nguy cơ nhiễm toan acid lactic khi dùng sai chỉ định trên bệnh nhân suy thận, suy gan hoặc suy tim cấp",
+        "source": "Dược thư Quốc gia"
+      }
+    },
+    {
+      "src": "KB_DRUG_SGLT2I",
+      "type": "DUOC_CHI_DINH_KHI",
+      "dst": "KB_NEPHROPATHY",
+      "props": {
+        "description": "Bảo vệ chức năng thận, làm chậm tốc độ suy giảm eGFR trên bệnh nhân đái tháo đường có tiểu đạm",
+        "source": "KDIGO 2023 Guidelines"
+      }
+    },
+    {
+      "src": "KB_DRUG_SGLT2I",
+      "type": "DUOC_CHI_DINH_KHI",
+      "dst": "KB_CVD_CAD",
+      "props": {
+        "description": "Ưu tiên phối hợp độc lập với HbA1c trên bệnh nhân ĐTĐ có suy tim hoặc bệnh tim mạch xơ vữa",
+        "source": "ADA Standards of Care 2024"
+      }
+    },
+    {
+      "src": "KB_DRUG_SU",
+      "type": "CANH_BAO_NGUY_CO",
+      "dst": "KB_HYPO_EMERGENCY",
+      "props": {
+        "description": "Nguy cơ cao gây cơn hạ đường huyết nặng và kéo dài, đặc biệt ở người cao tuổi hoặc bỏ bữa ăn",
+        "source": "ADA 2024"
+      }
+    },
+    {
+      "src": "KB_DRUG_INSULIN",
+      "type": "DUOC_CHI_DINH_KHI",
+      "dst": "KB_RENAL_SEVERE_EGFR30",
+      "props": {
+        "description": "Lựa chọn an toàn thay thế khi bệnh nhân suy thận nặng phải ngừng toàn bộ thuốc uống chống chỉ định",
+        "source": "Bộ Y tế"
+      }
+    },
+    {
+      "src": "KB_DRUG_INSULIN",
+      "type": "BAT_BUOC_CHO",
+      "dst": "KB_DIAB_TYPE1",
+      "props": {
+        "description": "Liệu pháp thay thế hormone bắt buộc suốt đời cho bệnh nhân Đái tháo đường Type 1",
+        "source": "ADA 2024"
+      }
+    },
+    {
+      "src": "KB_FOOD_BROWN_RICE",
+      "type": "PHU_HOP_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 50 (Thấp), thay thế cơm trắng giúp đường huyết sau ăn tăng từ từ, giảm gánh nặng tụy",
+        "source": "Viện Dinh dưỡng Quốc gia"
+      }
+    },
+    {
+      "src": "KB_FOOD_OATMEAL",
+      "type": "PHU_HOP_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 45 (Thấp), bữa sáng lý tưởng giúp no lâu, giảm cảm giác thèm ăn và giảm đề kháng insulin",
+        "source": "ADA 2024 Nutrition"
+      }
+    },
+    {
+      "src": "KB_FOOD_SWEET_POTATO",
+      "type": "PHU_HOP_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 48 (Thấp), tinh bột hấp thu chậm, thích hợp thay thế cơm trắng trong bữa tối",
+        "source": "Viện Dinh dưỡng"
+      }
+    },
+    {
+      "src": "KB_FOOD_BROCCOLI",
+      "type": "PHU_HOP_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 15 (Rất thấp), nên ăn rau xanh trước bữa ăn để tạo lớp màng xơ cản trở hấp thu glucose",
+        "source": "ADA 2024"
+      }
+    },
+    {
+      "src": "KB_FOOD_SALMON",
+      "type": "PHU_HOP_CHO",
+      "dst": "KB_CVD_CAD",
+      "props": {
+        "description": "Cung cấp đạm nạc và Omega-3 chống viêm, giảm mỡ máu triglyceride và ngăn ngừa xơ vữa động mạch",
+        "source": "AHA Guidelines"
+      }
+    },
+    {
+      "src": "KB_FOOD_WHITE_BREAD",
+      "type": "CANH_BAO_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 75 (Cao), gây vọt đỉnh đường huyết sau ăn rất cao, làm tăng phản ứng viêm nội mạc",
+        "source": "Bảng Chỉ số GI Quốc tế"
+      }
+    },
+    {
+      "src": "KB_FOOD_STICKY_RICE",
+      "type": "CANH_BAO_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Chỉ số GI = 85 (Rất cao), mật độ tinh bột đậm đặc khiến đường huyết tăng nhanh và duy trì cao kéo dài",
+        "source": "Viện Dinh dưỡng"
+      }
+    },
+    {
+      "src": "KB_FOOD_SODA",
+      "type": "CHONG_CHI_DINH_CHO",
+      "dst": "KB_DIAB_TYPE2",
+      "props": {
+        "description": "Đường lỏng HFCS hấp thu tức thì vào máu, hủy hoại tế bào beta tụy và kích thích tích tụ mỡ nội tạng",
+        "source": "ADA 2024"
+      }
+    }
+  ]
+}

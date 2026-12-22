@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Nộm sứa (nấu nhạt, ít đường)",
+    "gi": 25,
+    "salt": "low",
+    "protein": "veg",
+    "region": "all",
+    "quick": false,
+    "noodle": false,
+    "meal_slot": "main",
+    "crawled": true
+  },
+  {
+    "title": "Nộm hoa chuối (nấu nhạt, ít đường)",
+    "gi": 25,
+    "salt": "low",
+    "protein": "veg",
+    "region": "all",
+    "quick": false,
+    "noodle": false,
+    "meal_slot": "main",
+    "crawled": true
+  },
+  {
+    "title": "Bún bò Huế (nấu nhạt, ít đường)",
+    "gi": 56,
+    "salt": "low",
+    "protein": "beef",
+    "region": "all",
+    "quick": false,
+    "noodle": true,
+    "meal_slot": "breakfast",
+    "crawled": true
+  },
+  {
+    "title": "Canh chua (nấu nhạt, ít đường)",
+    "gi": 25,
+    "salt": "low",
+    "protein": "veg",
+    "region": "all",
+    "quick": false,
+    "noodle": false,
+    "meal_slot": "main",
+    "crawled": true
+  },
+  {
+    "title": "Canh bún (nấu nhạt, ít đường)",
+    "gi": 56,
+    "salt": "low",
+    "protein": "pork",
+    "region": "all",
+    "quick": false,
+    "noodle": true,
+    "meal_slot": "breakfast",
+    "crawled": true
+  }
+]

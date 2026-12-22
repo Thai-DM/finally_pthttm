@@ -1,0 +1,43 @@
+head,head_type,relation,tail,tail_type,description,source
+Dai_thao_duong_Type_1,Disease,CO_CO_CHE_BENH_SINH,Tu_mien_pha_huy_te_bao_beta_tuy,Pathology,Tự miễn kháng thể phá hủy trên 90% tế bào beta đảo tụy,ADA 2024
+Dai_thao_duong_Type_1,Disease,DIEU_TRI_BAT_BUOC_BANG,Insulin_Lieu_Phap,Medication,Insulin là liệu pháp sống còn tuyệt đối không thể thay thế,ADA 2024
+Dai_thao_duong_Type_1,Disease,NGUY_CO_BIEN_CHUNG_CAP,Nhiem_toan_ceton_DKA,Complication,Thiếu insulin tuyệt đối dẫn đến tích tụ thể ceton và nhiễm toan máu,QĐ 5481/BYT
+Dai_thao_duong_Type_1,Disease,CO_TRIEU_CHUNG,Sut_can_nhanh,Symptom,Sụt cân nhanh trong vài tuần dù ăn nhiều,Lâm sàng Nội tiết
+Dai_thao_duong_Type_1,Disease,CO_TRIEU_CHUNG,Tieu_nhieu,Symptom,Tiểu nhiều đặc biệt về ban đêm do tăng áp lực thẩm thấu niệu,Lâm sàng Nội tiết
+Dai_thao_duong_Type_1,Disease,CO_TRIEU_CHUNG,Khat_uong_nhieu,Symptom,Khát liên tục do mất nước tế bào,Lâm sàng Nội tiết
+Dai_thao_duong_Type_2,Disease,CO_CO_CHE_BENH_SINH,Khang_insulin_va_suy_giam_tiet_insulin,Pathology,Kháng insulin ngoại biên kết hợp suy giảm dần chức năng bài tiết insulin,ADA 2024
+Dai_thao_duong_Type_2,Disease,YEU_TO_NGUY_CO_CHINH,Beo_phi_va_thua_can,RiskFactor,BMI >= 23 kg/m2 ở người châu Á là yếu tố nguy cơ hàng đầu,Bộ Y tế Việt Nam
+Dai_thao_duong_Type_2,Disease,YEU_TO_NGUY_CO_CHINH,It_van_dong_the_luc,RiskFactor,Lối sống tĩnh tại làm giảm độ nhạy cảm insulin của mô cơ,ADA 2024
+Dai_thao_duong_Type_2,Disease,YEU_TO_NGUY_CO_CHINH,Tien_su_gia_dinh_dai_thao_duong,RiskFactor,Bố hoặc mẹ mắc đái tháo đường tăng 40% nguy cơ di truyền,ADA 2024
+Dai_thao_duong_Type_2,Disease,THUOC_DIEU_TRI_DAU_TAY,Metformin_Biguanide,Medication,Metformin là thuốc lựa chọn đầu tay giúp giảm sản xuất glucose ở gan,ADA & QĐ 5481/BYT
+Dai_thao_duong_Type_2,Disease,DIEU_TRI_BO_SUNG_BANG,Empagliflozin_SGLT2i,Medication,"Ức chế SGLT2 tăng thải glucose qua nước tiểu, bảo vệ thận và tim mạch",ADA 2024
+Dai_thao_duong_Type_2,Disease,DIEU_TRI_BO_SUNG_BANG,Semaglutide_GLP1RA,Medication,"Đồng vận GLP-1 kích thích tiết insulin phụ thuộc glucose, giảm cân mạnh",ADA 2024
+Dai_thao_duong_Type_2,Disease,DIEU_TRI_KET_HOP,Gliclazide_Sulfonylurea,Medication,Sulfonylurea kích thích tế bào beta tụy tăng tiết insulin,Dược thư Quốc gia
+Dai_thao_duong_Type_2,Disease,NGUY_CO_BIEN_CHUNG_CAP,Tang_ap_luc_tham_thau_HHS,Complication,Hội chứng tăng áp lực thẩm thấu do tăng đường huyết cực cao (>600 mg/dL),QĐ 5481/BYT
+Dai_thao_duong_Type_2,Disease,CO_TRIEU_CHUNG,Nhin_mo,Symptom,Phù nề thủy tinh thể do dao động áp lực thẩm thấu dịch nhãn cầu,Lâm sàng
+Dai_thao_duong_Type_2,Disease,CO_TRIEU_CHUNG,Te_bi_va_di_cam_ban_chan,Symptom,Tê bì cảm giác châm chích như kiến bò đầu ngón chân do tổn thương vi mạch,Lâm sàng
+Dai_thao_duong_Type_2,Disease,CO_TRIEU_CHUNG,Vet_thuong_lau_lanh,Symptom,Tưới máu ngoại vi kém và suy giảm miễn dịch tại chỗ,Lâm sàng
+Tien_dai_thao_duong,Disease,CAN_THIEP_UU_TIEN,Thay_doi_loi_song_va_giam_can,Intervention,Giảm 7% trọng lượng cơ thể và tập thể lực 150 phút/tuần giúp đảo ngược bệnh 58%,DPP Study & ADA
+Tien_dai_thao_duong,Disease,XAC_DINH_BOI_CHI_SO,HbA1c_Tu_5_7_Den_6_4,TargetMetric,HbA1c trong khoảng 5.7% đến 6.4% xác định tiền đái tháo đường,ADA 2024
+Tien_dai_thao_duong,Disease,XAC_DINH_BOI_CHI_SO,Glucose_Doi_Tu_100_Den_125,TargetMetric,Rối loạn đường huyết lúc đói IFG từ 100 đến 125 mg/dL,ADA 2024
+Dai_thao_duong_Type_2,Disease,DAN_DEN_BIEN_CHUNG_MAN,Bien_chung_vo_ng_mac_dai_thao_duong,Complication,"Tổn thương vi mạch võng mạc, xuất huyết và phù hoàng điểm gây mù lòa",ADA 2024
+Dai_thao_duong_Type_2,Disease,DAN_DEN_BIEN_CHUNG_MAN,Bien_chung_than_man_tieu_duong_DKD,Complication,Tiểu đạm vi thể Albumin niệu tiến triển thành suy thận giai đoạn cuối,KDIGO 2023
+Dai_thao_duong_Type_2,Disease,DAN_DEN_BIEN_CHUNG_MAN,Bien_chung_tim_mach_va_dot_quy,Complication,Xơ vữa động mạch vành và đột quỵ não tăng gấp 2-4 lần ở bệnh nhân tiểu đường,AHA/ADA 2024
+Dai_thao_duong_Type_2,Disease,DAN_DEN_BIEN_CHUNG_MAN,Bien_chung_loet_ban_chan_tieu_duong,Complication,Mất cảm giác bảo vệ kết hợp thiếu máu cục bộ gây hoại tử và đoạn chi,IWGDF 2023
+Kiem_soat_tieu_duong_chuan,TargetGroup,MUC_TIEU_HBA1C,HbA1c_Duoi_7_Phan_Tram,TargetMetric,Mục tiêu chung cho đa số người trưởng thành không mang thai là HbA1c < 7.0%,ADA 2024
+Kiem_soat_tieu_duong_chuan,TargetGroup,MUC_TIEU_GLUCOSE_DOI,Glucose_Doi_80_Den_130_mg_dL,TargetMetric,Đường huyết mao mạch trước bữa ăn trong khoảng 80-130 mg/dL (4.4-7.2 mmol/L),ADA 2024
+Kiem_soat_tieu_duong_chuan,TargetGroup,MUC_TIEU_GLUCOSE_SAU_AN,Glucose_Sau_An_Duoi_180_mg_dL,TargetMetric,Đỉnh đường huyết mao mạch 1-2 giờ sau ăn dưới 180 mg/dL (10.0 mmol/L),ADA 2024
+Kiem_soat_tieu_duong_chuan,TargetGroup,MUC_TIEU_HUYET_AP,Huyet_Ap_Duoi_130_80_mmHg,TargetMetric,Mục tiêu huyết áp tối ưu cho người đái tháo đường là < 130/80 mmHg,ADA 2024
+Glucose_Huyet_Duoi_70_mg_dL,EmergencyCondition,KICH_HOAT_CANH_BAO,Ha_duong_huyet_cap_tinh,EmergencyAlert,Đường huyết dưới 70 mg/dL kích hoạt báo động cấp cứu hạ đường huyết,Luật an toàn lâm sàng
+Ha_duong_huyet_cap_tinh,EmergencyAlert,QUY_TAC_XU_TRI_CAP_CUU,Quy_tac_15_15_cap_cuu,EmergencyProtocol,"Uống ngay 15g đường nhanh (1/2 lon nước ngọt/nước ép), đo lại sau 15 phút",ADA Safety Guardrail
+Glucose_Huyet_Tren_250_mg_dL,EmergencyCondition,KICH_HOAT_CANH_BAO,Nguy_co_toan_ceton_DKA_khan_cap,EmergencyAlert,"Đường huyết vượt 250 mg/dL kèm mệt mỏi, khó thở cần đến bệnh viện cấp cứu ngay",Luật an toàn lâm sàng
+Metformin_Biguanide,Medication,CHONG_CHI_DINH_KHI,Suy_than_nang_eGFR_duoi_30,Contraindication,Chống chỉ định tuyệt đối Metformin khi độ lọc cầu thận eGFR < 30 mL/phút/1.73m2 do nguy cơ nhiễm toan lactic,Dược thư & ADA
+Empagliflozin_SGLT2i,Medication,CHONG_CHI_DINH_KHI,Tien_su_nhiem_toan_ceton_DKA,Contraindication,Ngừng dùng SGLT2i khi có nguy cơ toan ceton thể đường huyết bình thường,FDA Safety Alert
+Gliclazide_Sulfonylurea,Medication,NGUY_CO_TAC_DUNG_PHU,Ha_duong_huyet_keo_dai,SideEffect,Sulfonylurea có nguy cơ hạ đường huyết cao ở người cao tuổi hoặc bỏ bữa,Dược lý học
+Gao_lut_do,DietFood,CO_CHI_SO_DUONG_HUYET,Chi_so_GI_thap_duoi_55,GlycemicIndex,"GI = 50, giàu chất xơ hòa tan, làm chậm hấp thu đường vào máu",Viện Dinh dưỡng QG
+Yen_mach_nguyen_cam,DietFood,CO_CHI_SO_DUONG_HUYET,Chi_so_GI_thap_duoi_55,GlycemicIndex,"GI = 52, chứa Beta-Glucan cải thiện độ nhạy insulin",ADA Nutrition
+Rau_xanh_va_bong_cai,DietFood,CO_CHI_SO_DUONG_HUYET,Chi_so_GI_rat_thap_duoi_20,GlycemicIndex,"GI = 15, tải lượng carbohydrate tối thiểu, an toàn tuyệt đối",Viện Dinh dưỡng QG
+Banh_mi_trang_tinh_che,DietFood,CO_CHI_SO_DUONG_HUYET,Chi_so_GI_cao_tren_70,GlycemicIndex,"GI = 75, tinh bột hấp thu cực nhanh gây tăng vọt glucose sau ăn",Viện Dinh dưỡng QG
+Nuoc_ngot_co_ga_co_duong,DietFood,CO_CHI_SO_DUONG_HUYET,Chi_so_GI_rat_cao_tren_80,GlycemicIndex,"GI = 85, đường đơn fructose/sucrose hấp thu ồ ạt, chống chỉ định cho ĐTĐ",ADA Nutrition
+Ca_hoi_va_ca_trich,DietFood,TAC_DUNG_BAO_VE,Giam_nguy_co_bien_chung_tim_mach,HealthBenefit,Axit béo Omega-3 EPA/DHA giảm triglyceride và chống viêm mạch máu,AHA/ADA 2024
+Di_bo_nhanh_150_phut_tuan,PhysicalActivity,LOI_ICH_LAM_SANG,Tang_nhay_cam_insulin_mo_co,HealthBenefit,Kích hoạt thụ thể GLUT4 đưa glucose vào tế bào không cần phụ thuộc insulin,ACSM & ADA

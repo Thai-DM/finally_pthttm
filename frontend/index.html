@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI • Nền tảng Dự đoán &amp; Tư vấn Thông minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=20261129_3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">
+          <span>✦</span>
+        </div>
+        <div>
+          <div class="logo-name">NexusAI Suite</div>
+          <div class="logo-tag">Trợ lý Dự đoán Đa lĩnh vực</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">CHỌN HỆ THỐNG</div>
+      <nav class="sidebar-nav" aria-label="Chuyển đổi lĩnh vực">
+        <button class="nav-item active" data-tab="diabetes" data-accent="emerald">
+          <span class="nav-icon icon-dia">🩺</span>
+          <div class="nav-text">
+            <strong>Dự đoán Tiểu đường</strong>
+            <small>Sàng lọc &amp; Tư vấn sức khỏe</small>
+          </div>
+          <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-item" data-tab="housing" data-accent="indigo">
+          <span class="nav-icon icon-house">🏠</span>
+          <div class="nav-text">
+            <strong>Định giá Nhà Việt Nam</strong>
+            <small>Ước lượng giá &amp; đơn giá/m²</small>
+          </div>
+          <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-item" data-tab="market" data-accent="amber">
+          <span class="nav-icon icon-mkt">📈</span>
+          <div class="nav-text">
+            <strong>Chứng khoán &amp; Vàng</strong>
+            <small>VN30 (FPT, HPG, VCB) &amp; SJC/XAU</small>
+          </div>
+          <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-item" data-tab="telco" data-accent="rose">
+          <span class="nav-icon icon-telco">📡</span>
+          <div class="nav-text">
+            <strong>Rủi ro Khách hàng</strong>
+            <small>Dự báo rời mạng &amp; giữ chân</small>
+          </div>
+          <span class="nav-arrow">›</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-row">
+            <span class="pulse-dot"></span>
+            <span>Hệ thống trực tuyến</span>
+          </div>
+          <p>4 công cụ dự đoán &amp; tư vấn tích hợp sẵn sàng phản hồi tức thì.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT STAGE -->
+    <div class="main-stage">
+      <!-- MOBILE HEADER -->
+      <header class="mobile-bar">
+        <span class="mobile-title">✦ NexusAI Suite</span>
+        <div class="mobile-pills">
+          <button class="m-pill active" data-tab="diabetes">🩺 Tiểu đường</button>
+          <button class="m-pill" data-tab="housing">🏠 Giá nhà</button>
+          <button class="m-pill" data-tab="market">📈 Thị trường</button>
+          <button class="m-pill" data-tab="telco">📡 Telco</button>
+        </div>
+      </header>
+
+      <!-- GLOBAL HANDS-FREE VOICE ASSISTANT BAR (HOẠT ĐỘNG TRÊN MỌI TAB) -->
+      <div class="global-voice-bar" id="global-voice-bar">
+        <div class="gv-left">
+          <button type="button" class="btn btn-primary btn-sm btn-voice" id="btn-global-voice" title="Ra lệnh giọng nói cho toàn bộ hệ thống">🎙️ Trợ lý Giọng nói</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-voice-hf" id="btn-voice-handsfree" title="Bật/tắt chế độ rảnh tay nghe liên tục">🎧 Rảnh tay</button>
+        </div>
+        <div class="gv-status" id="global-voice-status">
+          Đọc thông số để tự điền &amp; chạy: <em>"Điền đường huyết 165, HbA1c 7.8, nặng 70 cân"</em> • <em>"Ghi 148 sau ăn ghi chú ăn phở"</em> • <em>"Nhà 80m2 4 tầng hướng Đông Nam"</em>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- TAB 1: DỰ ĐOÁN & TƯ VẤN TIỂU ĐƯỜNG                              -->
+      <!-- ================================================================ -->
+      <section class="tab-panel active" id="tab-diabetes">
+        <div class="hero-banner hero-diabetes">
+          <div class="hero-copy">
+            <span class="hero-kicker">Y TẾ &amp; SỨC KHỎE NỘI TIẾT</span>
+            <h1>Bác sĩ Ảo Chuyên khoa Đái tháo đường</h1>
+            <p>Đánh giá nguy cơ mắc bệnh, biến chứng và gợi ý chế độ ăn uống – dùng thuốc an toàn theo chuẩn ADA 2024.</p>
+          </div>
+          <div class="hero-kpi-card" id="risk-summary-bar">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 100 100" class="radial-svg">
+                <circle class="gauge-track" cx="50" cy="50" r="40" />
+                <circle class="gauge-fill" id="dia-gauge-arc" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+              </svg>
+              <div class="gauge-center">
+                <strong id="sum-prob">--%</strong>
+                <span>Nguy cơ</span>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <div class="kpi-row">
+                <span>Phân tầng</span>
+                <strong id="sum-tier">Chưa đánh giá</strong>
+              </div>
+              <div class="kpi-row">
+                <span>Biến chứng</span>
+                <strong id="sum-comp">-- / 100</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- INPUT PANEL -->
+          <section class="glass-card panel-left">
+            <div class="glass-head">
+              <h2>📋 Chỉ số Sức khỏe</h2>
+              <select id="profile-select" class="profile-select" title="Chuyển nhanh hồ sơ gia đình">
+                <option value="self">👤 Bản thân</option>
+                <option value="dad">👴 Bố</option>
+                <option value="mom">👵 Mẹ</option>
+              </select>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="field-group">
+                <div class="field-row">
+                  <label for="inp-glucose">Đường huyết Glucose</label>
+                  <span class="val-pill" id="val-glucose">145 mg/dL (8.0 mmol/L)</span>
+                </div>
+                <input type="range" id="inp-glucose" min="40" max="420" step="1" value="145" />
+                <div class="spectrum-wrap">
+                  <div class="spectrum-bar">
+                    <div class="spectrum-pin" id="glucose-pin"></div>
+                  </div>
+                  <div class="spectrum-labels">
+                    <span>&lt;70 Hạ</span>
+                    <span>80–130 Chuẩn</span>
+                    <span>130–180</span>
+                    <span>&gt;250 Cao</span>
+                  </div>
+                  <div class="status-banner" id="glucose-status-banner">⚠️ Hơi cao (130–180 mg/dL)</div>
+                </div>
+                <details class="mini-expander">
+                  <summary>🔄 Đổi đơn vị máy đo mmol/L → mg/dL</summary>
+                  <div class="mini-expander-body">
+                    <div class="mini-row">
+                      <input type="number" id="inp-mmol" min="2.0" max="28.0" step="0.1" value="8.0" />
+                      <button type="button" class="btn btn-ghost btn-sm" id="btn-apply-mmol">Áp dụng</button>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <div class="field-group">
+                <div class="field-row">
+                  <label for="inp-hba1c">Chỉ số HbA1c (%)</label>
+                  <label class="inline-check">
+                    <input type="checkbox" id="chk-missing-hba1c" />
+                    Chưa có kết quả
+                  </label>
+                </div>
+                <input type="number" id="inp-hba1c" min="4.0" max="16.0" step="0.1" value="7.2" />
+              </div>
+
+              <div class="grid-3">
+                <div class="field-group">
+                  <label for="inp-weight">Nặng (kg)</label>
+                  <input type="number" id="inp-weight" min="30" max="180" step="0.5" value="68" />
+                </div>
+                <div class="field-group">
+                  <label for="inp-height">Cao (cm)</label>
+                  <input type="number" id="inp-height" min="120" max="210" step="0.5" value="165" />
+                </div>
+                <div class="field-group">
+                  <label for="inp-age">Tuổi</label>
+                  <input type="number" id="inp-age" min="18" max="95" step="1" value="48" />
+                </div>
+              </div>
+              <div class="info-chip" id="bmi-badge">BMI: 25.0 kg/m² • Thừa cân</div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="inp-egfr">eGFR thận</label>
+                  <input type="number" id="inp-egfr" min="10" max="130" step="5" value="75" />
+                </div>
+                <div class="field-group">
+                  <label for="inp-bp">Huyết áp</label>
+                  <input type="number" id="inp-bp" min="70" max="220" step="2" value="126" />
+                </div>
+              </div>
+              <div class="info-chip chip-green" id="kidney-badge">✅ eGFR = 75: Chức năng thận an toàn</div>
+              <details class="mini-expander">
+                <summary>🧮 Tính eGFR từ Creatinine (CKD-EPI)</summary>
+                <div class="mini-expander-body">
+                  <div class="grid-2">
+                    <input type="number" id="inp-creat" min="0.3" max="1500" step="1" value="90" title="Chỉ số Creatinine" />
+                    <select id="inp-creat-unit">
+                      <option value="µmol/L" selected>µmol/L</option>
+                      <option value="mg/dL">mg/dL</option>
+                    </select>
+                  </div>
+                  <div class="mini-row" style="margin-top:6px;">
+                    <select id="inp-sex">
+                      <option value="male" selected>Nam</option>
+                      <option value="female">Nữ</option>
+                    </select>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-calc-egfr">Tính eGFR</button>
+                  </div>
+                </div>
+              </details>
+
+              <div class="field-group">
+                <label for="inp-med">Thuốc đang sử dụng</label>
+                <select id="inp-med">
+                  <option value="">Chưa dùng thuốc</option>
+                  <option value="Metformin" selected>Metformin</option>
+                  <option value="Empagliflozin (SGLT2i)">Empagliflozin (SGLT2i)</option>
+                  <option value="Gliclazide (Sulfonylurea)">Gliclazide (Sulfonylurea)</option>
+                  <option value="Insulin">Insulin</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label>Bệnh nền &amp; Sinh hoạt</label>
+                <div class="checks-grid">
+                  <label class="chk-pill"><input type="checkbox" id="chk-htn" /> Tăng huyết áp</label>
+                  <label class="chk-pill"><input type="checkbox" id="chk-hd" /> Bệnh tim mạch</label>
+                  <label class="chk-pill"><input type="checkbox" id="chk-smoke" /> Hút thuốc</label>
+                  <label class="chk-pill"><input type="checkbox" id="chk-active" checked /> Vận động đều</label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Triệu chứng đang gặp</label>
+                <div class="checks-grid" id="symptoms-box">
+                  <label class="chk-pill"><input type="checkbox" value="Khát nước nhiều" checked /> Khát nhiều</label>
+                  <label class="chk-pill"><input type="checkbox" value="Tiểu nhiều lần" checked /> Tiểu nhiều</label>
+                  <label class="chk-pill"><input type="checkbox" value="Nhìn mờ" /> Nhìn mờ</label>
+                  <label class="chk-pill"><input type="checkbox" value="Tê bì chân tay" /> Tê bì</label>
+                  <label class="chk-pill"><input type="checkbox" value="Vã mồ hôi lạnh" /> Vã mồ hôi</label>
+                  <label class="chk-pill"><input type="checkbox" value="Run tay chân" /> Run tay</label>
+                  <label class="chk-pill"><input type="checkbox" value="Mệt mỏi" /> Mệt mỏi</label>
+                  <label class="chk-pill"><input type="checkbox" value="Buồn nôn" /> Buồn nôn</label>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full" id="btn-predict-now">
+                ✨ Dự đoán Nguy cơ Tiểu đường Ngay
+              </button>
+            </div>
+          </section>
+
+          <!-- CHAT PANEL -->
+          <section class="glass-card panel-right">
+            <div class="glass-head">
+              <div>
+                <h2>💬 Phòng khám &amp; Tư vấn Bác sĩ</h2>
+                <span class="sub-note">Bấm gợi ý nhanh hoặc nhập câu hỏi của bạn bên dưới</span>
+              </div>
+              <button class="btn btn-ghost" id="btn-clear-chat">🔄 Làm mới</button>
+            </div>
+
+            <div class="quick-prompts">
+              <button class="qbtn qbtn-info" data-preset="eval" data-q="Bác sĩ đánh giá giúp tôi toàn diện tình trạng đường huyết và nguy cơ mắc bệnh đái tháo đường dựa trên các chỉ số hiện tại.">📊 Đánh giá toàn diện</button>
+              <button class="qbtn" data-q="Tôi muốn ăn thịt, người bị tiểu đường có được ăn thịt không và ăn loại nào tốt?">🥩 Ăn thịt được không?</button>
+              <button class="qbtn" data-q="So sánh phở bò và cơm tấm món nào thân thiện đường huyết hơn?">🍜 Phở bò vs Cơm tấm?</button>
+              <button class="qbtn" data-q="Sáng nay tôi mới đo đường huyết 9.5 mmol/L và nặng 74kg, bác sĩ xem giúp tôi.">📏 9.5 mmol/L là sao?</button>
+              <button class="qbtn" data-q="Thuốc Metformin nên uống vào lúc nào và lưu ý gì?">💊 Uống Metformin lúc nào?</button>
+              <button class="qbtn qbtn-warn" data-preset="renal" data-q="Bệnh nhân suy thận eGFR 25 có được uống thuốc Metformin không?">⚠️ Suy thận eGFR 25</button>
+              <button class="qbtn qbtn-danger" data-preset="hypo" data-q="Tôi vừa đo đường huyết 55 mg/dL, vã mồ hôi lạnh và run tay chân, phải làm gì ngay?">🚨 Tụt đường huyết &lt; 70</button>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+              <div class="msg msg-bot">
+                <div class="msg-avatar">🩺</div>
+                <div class="msg-bubble">
+                  <p>Xin chào bạn! Hãy điều chỉnh các chỉ số ở cột bên trái rồi bấm <strong>"Dự đoán Nguy cơ Tiểu đường Ngay"</strong> hoặc chọn một tình huống gợi ý phía trên để nhận báo cáo đánh giá sức khỏe cá nhân hóa.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="voice-status-bar" id="voice-status-bar" style="display:none;"></div>
+
+            <form class="chat-input-bar" id="chat-form">
+              <button type="button" class="btn btn-ghost btn-voice" id="btn-voice-input" title="Nói câu hỏi hoặc ra lệnh">🎤 Nói</button>
+              <input type="text" id="chat-input" placeholder="Nhập hoặc bấm Mic để ra lệnh / hỏi bác sĩ..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary" id="btn-send">Gửi tư vấn ➤</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- TIỆN ÍCH CHĂM SÓC HÀNG NGÀY (CÁCH C) -->
+        <section class="glass-card care-hub">
+          <div class="glass-head care-head">
+            <div>
+              <h2>🌟 Tiện ích Chăm sóc Hàng ngày</h2>
+              <span class="sub-note">Sổ tay đường huyết, tra cứu &amp; so sánh món Việt, lịch 24h theo thuốc, giả lập What-If và thực đơn 7 ngày</span>
+            </div>
+            <div class="care-tabs" id="care-tabs">
+              <button type="button" class="care-tab active" data-ctab="logbook">📈 Sổ tay Đường huyết</button>
+              <button type="button" class="care-tab" data-ctab="food">🍜 Món Việt &amp; Mâm cơm</button>
+              <button type="button" class="care-tab" data-ctab="schedule">⏰ Lịch 24h</button>
+              <button type="button" class="care-tab" data-ctab="simulate">🎯 Giả lập What-If</button>
+              <button type="button" class="care-tab" data-ctab="plan">🗓️ Thực đơn &amp; Đi chợ</button>
+              <button type="button" class="care-tab" data-ctab="checkups">🏥 Lịch Tái khám</button>
+            </div>
+          </div>
+
+          <div class="glass-body">
+            <!-- 1. SỔ TAY ĐƯỜNG HUYẾT -->
+            <div class="care-pane active" id="cpane-logbook">
+              <div class="care-split">
+                <div class="care-form-card">
+                  <h3>➕ Ghi nhận lần đo mới</h3>
+                  <div class="grid-2">
+                    <div class="field-group">
+                      <label for="log-val">Giá trị đo</label>
+                      <input type="number" id="log-val" min="2" max="500" step="0.1" value="138" />
+                    </div>
+                    <div class="field-group">
+                      <label for="log-unit">Đơn vị</label>
+                      <select id="log-unit">
+                        <option value="mg/dL" selected>mg/dL</option>
+                        <option value="mmol/L">mmol/L</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field-group">
+                      <label for="log-ctx">Thời điểm đo</label>
+                      <select id="log-ctx">
+                        <option value="Lúc đói sáng">Lúc đói sáng</option>
+                        <option value="Sau ăn 2 giờ">Sau ăn 2 giờ</option>
+                        <option value="Trước bữa tối">Trước bữa tối</option>
+                        <option value="Trước khi ngủ">Trước khi ngủ</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="log-note">Ghi chú ngắn</label>
+                      <input type="text" id="log-note" class="text-input" placeholder="VD: Sau khi ăn phở" />
+                    </div>
+                  </div>
+                  <div class="mini-row">
+                    <button type="button" class="btn btn-primary" id="btn-add-log">💾 Lưu vào Sổ tay</button>
+                    <button type="button" class="btn btn-ghost" id="btn-reset-log">↺ Đặt lại mẫu</button>
+                  </div>
+                  <div class="log-stats" id="log-stats"></div>
+                </div>
+                <div class="care-chart-card">
+                  <div class="chart-head">
+                    <strong>📊 Biểu đồ xu hướng Glucose (mg/dL)</strong>
+                    <span class="sub-note">Đường nét đứt xanh: ngưỡng đói 130 mg/dL • cam: sau ăn 180 mg/dL</span>
+                  </div>
+                  <div id="log-chart-box" class="log-chart-box"></div>
+                  <div id="log-table-box" class="log-table-box"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. TRA CỨU & SO SÁNH MÓN VIỆT -->
+            <div class="care-pane" id="cpane-food">
+              <datalist id="food-suggestions"></datalist>
+              <div class="care-split">
+                <div class="care-form-card">
+                  <h3>🤖 Agent Tra cứu Bất kỳ Món ăn nào</h3>
+                  <div class="field-group">
+                    <label for="food-single-input">Nhập tên món ăn / đồ uống tự do</label>
+                    <div class="mini-row">
+                      <input type="text" id="food-single-input" class="text-input" list="food-suggestions" value="Phở bò" placeholder="VD: Bún đậu mắm tôm, Xôi xéo, Trà sữa ít đường..." />
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-food-lookup">🔍 Tìm</button>
+                    </div>
+                  </div>
+                  <div id="food-single-card" class="food-detail-card"></div>
+                </div>
+                <div class="care-form-card">
+                  <h3>⚖️ Agent Tự tìm &amp; So sánh 2 Món (A vs B)</h3>
+                  <div class="grid-2">
+                    <div class="field-group">
+                      <label for="food-cmp-a">Món A (tự điền)</label>
+                      <input type="text" id="food-cmp-a" class="text-input" list="food-suggestions" value="Bún đậu mắm tôm" placeholder="Nhập món A..." />
+                    </div>
+                    <div class="field-group">
+                      <label for="food-cmp-b">Món B (tự điền)</label>
+                      <input type="text" id="food-cmp-b" class="text-input" list="food-suggestions" value="Bánh cuốn chả" placeholder="Nhập món B..." />
+                    </div>
+                  </div>
+                  <div class="mini-row" style="margin-bottom:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-food-compare">🤖 Agent Tìm &amp; So sánh</button>
+                    <button type="button" class="fb-btn food-preset-cmp" data-a="Phở bò" data-b="Cơm tấm">Phở bò vs Cơm tấm</button>
+                    <button type="button" class="fb-btn food-preset-cmp" data-a="Bún đậu mắm tôm" data-b="Bún riêu cua">Bún đậu vs Bún riêu</button>
+                    <button type="button" class="fb-btn food-preset-cmp" data-a="Trà sữa ít đường" data-b="Cà phê sữa đá">Trà sữa vs Cà phê sữa</button>
+                  </div>
+                  <div id="food-cmp-summary" class="sim-delta" style="display:none;margin-bottom:10px;"></div>
+                  <div id="food-cmp-result" class="food-cmp-grid"></div>
+                </div>
+              </div>
+
+              <!-- BỘ GHÉP MÂM CƠM 1 BỮA (TỔNG CARB & GL) -->
+              <div class="care-form-card meal-builder-card">
+                <div class="med-card-head" style="flex-wrap:wrap;">
+                  <h3>🍱 Bộ ghép Mâm cơm 1 bữa (Tính Tổng Carb &amp; Tải đường GL)</h3>
+                  <button type="button" class="fb-btn" id="btn-meal-clear">↺ Xóa mâm</button>
+                </div>
+                <div class="meal-add-row">
+                  <input type="text" id="meal-item-name" class="text-input" list="food-suggestions" placeholder="VD: Cơm trắng, Thịt rang, Rau luộc..." />
+                  <select id="meal-item-portion">
+                    <option value="0.5">1/2 phần</option>
+                    <option value="1" selected>1 phần vừa</option>
+                    <option value="1.5">1.5 phần</option>
+                  </select>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-meal-add">➕ Thêm vào mâm</button>
+                  <button type="button" class="fb-btn meal-preset" data-preset="com">Mẫu: 1/2 Cơm + Thịt rang + Rau</button>
+                </div>
+                <div id="meal-plate-chips" class="meal-plate-chips"></div>
+                <div id="meal-plate-summary"></div>
+              </div>
+            </div>
+
+            <!-- 3. LỊCH 24H THEO ĐƠN THUỐC BÁC SĨ & NHẮC NHỞ KIỂU GOOGLE CALENDAR -->
+            <div class="care-pane" id="cpane-schedule">
+              <datalist id="med-suggestions">
+                <option value="Metformin 500mg"></option>
+                <option value="Metformin XR 750mg"></option>
+                <option value="Gliclazide MR 30mg"></option>
+                <option value="Empagliflozin 10mg"></option>
+                <option value="Dapagliflozin 10mg"></option>
+                <option value="Sitagliptin 100mg"></option>
+                <option value="Glimepiride 2mg"></option>
+                <option value="Insulin nền (Lantus / Glargine)"></option>
+                <option value="Insulin nhanh (NovoRapid)"></option>
+              </datalist>
+
+              <div class="cal-workspace">
+                <!-- CỘT ĐƠN THUỐC BÁC SĨ KÊ -->
+                <div class="care-form-card">
+                  <div class="med-card-head">
+                    <h3>💊 Đơn thuốc Bác sĩ kê (Tự chỉnh)</h3>
+                    <button type="button" class="fb-btn" id="btn-reset-meds" title="Nạp lại đơn mẫu theo thuốc bên trái">↺ Theo thuốc chính</button>
+                  </div>
+                  <div id="prescribed-meds-alert" class="info-chip chip-red" style="display:none;margin-bottom:8px;"></div>
+
+                  <div class="grid-2">
+                    <div class="field-group">
+                      <label for="rx-name">Tên thuốc bác sĩ kê</label>
+                      <input type="text" id="rx-name" class="text-input" list="med-suggestions" placeholder="VD: Metformin 500mg" />
+                    </div>
+                    <div class="field-group">
+                      <label for="rx-dose">Liều lượng</label>
+                      <input type="text" id="rx-dose" class="text-input" placeholder="VD: 1 viên / 10 đơn vị" value="1 viên" />
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field-group">
+                      <label for="rx-time">Giờ uống / tiêm</label>
+                      <input type="time" id="rx-time" class="text-input" value="07:15" />
+                    </div>
+                    <div class="field-group">
+                      <label for="rx-relation">Thời điểm với bữa ăn</label>
+                      <select id="rx-relation">
+                        <option value="Trong hoặc ngay sau ăn">Trong / ngay sau ăn</option>
+                        <option value="Trước ăn 20–30 phút">Trước ăn 20–30 phút</option>
+                        <option value="Buổi sáng kèm cốc nước đầy">Buổi sáng + nhiều nước</option>
+                        <option value="Trước khi đi ngủ">Trước khi đi ngủ</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label for="rx-note">Ghi chú thêm của bác sĩ (tùy chọn)</label>
+                    <input type="text" id="rx-note" class="text-input" placeholder="VD: Không bỏ bữa sáng sau uống" />
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" id="btn-add-rx">➕ Thêm vào Đơn thuốc &amp; Lịch</button>
+
+                  <div id="rx-list-box" class="rx-list-box"></div>
+                </div>
+
+                <!-- LỊCH TIMELINE KIỂU GOOGLE CALENDAR -->
+                <div class="care-chart-card">
+                  <div class="cal-toolbar">
+                    <div>
+                      <strong id="sched-summary">📅 Lịch Nhắc nhở Hôm nay</strong>
+                      <div class="sub-note" id="cal-now-badge">🕒 Giờ hiện tại: --:-- • Theo dõi nhắc nhở tự động</div>
+                    </div>
+                    <div class="cal-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-notify">🔔 Bật nhắc giờ trên máy</button>
+                      <button type="button" class="btn btn-ghost btn-sm" id="btn-test-chime" title="Kiểm tra chuông & thông báo">🎵 Thử chuông</button>
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-export-ics">📅 Xuất Google Calendar (.ics)</button>
+                    </div>
+                  </div>
+                  <div id="notify-status-banner" class="info-chip chip-blue" style="display:none;margin-bottom:10px;"></div>
+                  <div id="sched-grid" class="cal-timeline"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. GIẢ LẬP WHAT-IF -->
+            <div class="care-pane" id="cpane-simulate">
+              <div class="care-split">
+                <div class="care-form-card">
+                  <h3>🎯 Đặt mục tiêu thay đổi</h3>
+                  <div class="field-group">
+                    <div class="field-row">
+                      <label for="sim-weight">Cân nặng mục tiêu (kg)</label>
+                      <span class="val-pill" id="val-sim-weight">62 kg</span>
+                    </div>
+                    <input type="range" id="sim-weight" min="40" max="130" step="0.5" value="62" />
+                  </div>
+                  <div class="field-group">
+                    <div class="field-row">
+                      <label for="sim-glucose">Glucose mục tiêu (mg/dL)</label>
+                      <span class="val-pill" id="val-sim-glucose">115 mg/dL</span>
+                    </div>
+                    <input type="range" id="sim-glucose" min="70" max="260" step="5" value="115" />
+                  </div>
+                  <div class="field-group">
+                    <label for="sim-hba1c">HbA1c mục tiêu (%)</label>
+                    <input type="number" id="sim-hba1c" min="4.5" max="12.0" step="0.1" value="6.5" />
+                  </div>
+                  <button type="button" class="btn btn-primary btn-full" id="btn-run-sim">🔮 Chạy Giả lập Mô hình AI</button>
+                </div>
+                <div class="care-form-card">
+                  <h3>📊 Kết quả So sánh Trước → Sau</h3>
+                  <div id="sim-result-box" class="sim-result-box">
+                    <p class="sub-note">Điều chỉnh cân nặng &amp; đường huyết mục tiêu rồi bấm "Chạy Giả lập Mô hình AI".</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. THỰC ĐƠN 7 NGÀY & PHIẾU CÁ NHÂN -->
+            <div class="care-pane" id="cpane-plan">
+              <div class="care-split-wide">
+                <div class="care-form-card">
+                  <h3>✅ Checklist Thói quen Hôm nay</h3>
+                  <div class="checks-col" id="daily-checklist">
+                    <label class="chk-pill"><input type="checkbox" value="Đo đường huyết đúng giờ" /> 🩸 Đo đường huyết đúng giờ</label>
+                    <label class="chk-pill"><input type="checkbox" value="Uống thuốc đúng cữ quy định" /> 💊 Uống thuốc đúng cữ quy định</label>
+                    <label class="chk-pill"><input type="checkbox" value="Ăn rau xanh trước khi ăn tinh bột" /> 🥬 Ăn rau trước khi ăn cơm/tinh bột</label>
+                    <label class="chk-pill"><input type="checkbox" value="Đi bộ nhẹ 30 phút sau bữa ăn" /> 🚶 Đi bộ nhẹ 30 phút sau bữa ăn</label>
+                    <label class="chk-pill"><input type="checkbox" value="Uống đủ 1.5 – 2 lít nước lọc" /> 💧 Uống đủ 1.5 – 2 lít nước lọc</label>
+                    <label class="chk-pill"><input type="checkbox" value="Kiểm tra bàn chân trước khi ngủ" /> 🦶 Kiểm tra bàn chân trước ngủ</label>
+                  </div>
+                  <div class="checklist-score" id="checklist-score">Hoàn thành: 0 / 6 mục hôm nay</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    <button type="button" class="btn btn-primary btn-full" id="btn-download-sheet" style="margin-top:0;">📥 Tải Lịch Lộ trình &amp; Phiếu Chăm sóc (.txt)</button>
+                    <button type="button" class="btn btn-ghost btn-full" id="btn-plan-export-ics" style="margin-top:0;">📅 Xuất Lịch Mục tiêu sang Google Calendar (.ics)</button>
+                  </div>
+                </div>
+                <div class="care-chart-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <h3 style="margin-bottom:0;">🗓️ Thực đơn Low-GI &amp; Lịch hành động 7 ngày</h3>
+                    <span class="agent-src-badge" id="menu-goal-badge">Agent chọn lọc y khoa</span>
+                  </div>
+                  <div class="menu-agent-bar">
+                    <select id="menu-style" title="Phong cách thực đơn">
+                      <option value="all" selected>🌈 Đa dạng 3 miền</option>
+                      <option value="north">🌿 Phong cách Miền Bắc</option>
+                      <option value="south">🥥 Phong cách Miền Nam</option>
+                      <option value="light_veg">🥗 Thanh đạm (Cá &amp; Đậu/Rau)</option>
+                      <option value="quick">⚡ Nấu nhanh 15 phút</option>
+                    </select>
+                    <div class="checks-grid" id="menu-exclude-box">
+                      <label class="chk-pill"><input type="checkbox" value="seafood" /> Kiêng Hải sản</label>
+                      <label class="chk-pill"><input type="checkbox" value="beef" /> Kiêng Thịt bò</label>
+                      <label class="chk-pill"><input type="checkbox" value="noodle" /> Ít đồ nước</label>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-generate-menu">🤖 Agent Cào &amp; Tạo Thực đơn mới</button>
+                  </div>
+                  <div id="menu-agent-report" class="info-chip chip-green" style="display:none;margin-bottom:8px;text-align:left;"></div>
+                  <div id="menu-goal-banner" class="info-chip chip-blue" style="display:none;margin-bottom:10px;text-align:left;"></div>
+                  <div id="weekly-menu-table" class="menu-table-wrap"></div>
+
+                  <!-- DANH SÁCH ĐI CHỢ TỰ ĐỘNG -->
+                  <div class="grocery-box">
+                    <div class="med-card-head" style="margin-bottom:8px;">
+                      <h3 style="margin-bottom:0;">🛒 Danh sách Đi chợ Tự động (theo Thực đơn 7 ngày)</h3>
+                      <button type="button" class="fb-btn" id="btn-refresh-grocery">🔄 Cập nhật giỏ đồ</button>
+                    </div>
+                    <div id="grocery-list-grid" class="grocery-grid"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. THEO DÕI CHU KỲ XÉT NGHIỆM & TÁI KHÁM -->
+            <div class="care-pane" id="cpane-checkups">
+              <div class="care-chart-card">
+                <div class="cal-toolbar">
+                  <div>
+                    <h3 style="margin-bottom:2px;">🏥 Theo dõi Chu kỳ Xét nghiệm &amp; Tái khám Định kỳ</h3>
+                    <span class="sub-note">Nhập ngày khám gần nhất cho từng hạng mục — Hệ thống tự tính hạn tái khám và đẩy sang Google Calendar</span>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-export-checkup-ics">📅 Xuất Lịch Tái khám (.ics)</button>
+                </div>
+                <div id="checkups-grid" class="checkups-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: ĐỊNH GIÁ BẤT ĐỘNG SẢN VIỆT NAM                            -->
+      <!-- ================================================================ -->
+      <section class="tab-panel" id="tab-housing">
+        <div class="hero-banner hero-housing">
+          <div class="hero-copy">
+            <span class="hero-kicker">BẤT ĐỘNG SẢN VIỆT NAM • 30.200+ GIAO DỊCH</span>
+            <h1>Định giá Nhà ở Thông minh</h1>
+            <p>Ước lượng giá trị căn nhà theo diện tích, vị trí mặt tiền, kết cấu tầng, hướng nhà và pháp lý.</p>
+          </div>
+          <div class="hero-price-showcase">
+            <span class="showcase-label">GIÁ DỰ KIẾN</span>
+            <strong class="showcase-val" id="h-res-price">-- Tỷ</strong>
+            <span class="showcase-sub" id="h-res-unit">-- Triệu/m²</span>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <section class="glass-card panel-left">
+            <div class="glass-head">
+              <h2>🏡 Thông số Căn nhà</h2>
+              <span class="head-badge">Dữ liệu thực tế</span>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="preset-row">
+                <button type="button" class="qbtn housing-preset" data-area="75" data-frontage="5" data-road="6" data-floors="4" data-bed="4" data-bath="3" data-dir="Đông - Nam" data-legal="Have certificate" data-furn="Full">🏡 Nhà phố 75m²</button>
+                <button type="button" class="qbtn housing-preset" data-area="45" data-frontage="4" data-road="3" data-floors="3" data-bed="2" data-bath="2" data-dir="Nam" data-legal="Have certificate" data-furn="Basic">🏘️ Nhà ngõ 45m²</button>
+                <button type="button" class="qbtn housing-preset" data-area="160" data-frontage="8" data-road="10" data-floors="4" data-bed="5" data-bath="5" data-dir="Đông - Nam" data-legal="Have certificate" data-furn="Full">🏰 Biệt thự 160m²</button>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="h-area">Diện tích (m²)</label>
+                  <input type="number" id="h-area" min="15" max="600" step="1" value="75" />
+                </div>
+                <div class="field-group">
+                  <label for="h-frontage">Mặt tiền (m)</label>
+                  <input type="number" id="h-frontage" min="2" max="30" step="0.5" value="5" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="h-road">Đường vào (m)</label>
+                  <input type="number" id="h-road" min="1.5" max="30" step="0.5" value="6" />
+                </div>
+                <div class="field-group">
+                  <label for="h-floors">Số tầng</label>
+                  <input type="number" id="h-floors" min="1" max="12" step="1" value="4" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="h-bed">Phòng ngủ</label>
+                  <input type="number" id="h-bed" min="1" max="15" step="1" value="4" />
+                </div>
+                <div class="field-group">
+                  <label for="h-bath">Phòng vệ sinh</label>
+                  <input type="number" id="h-bath" min="1" max="15" step="1" value="3" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="h-dir">Hướng nhà</label>
+                  <select id="h-dir">
+                    <option value="Đông - Nam" selected>Đông - Nam</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Đông">Đông</option>
+                    <option value="Đông - Bắc">Đông - Bắc</option>
+                    <option value="Bắc">Bắc</option>
+                    <option value="Tây - Bắc">Tây - Bắc</option>
+                    <option value="Tây">Tây</option>
+                    <option value="Tây - Nam">Tây - Nam</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="h-balcony">Ban công</label>
+                  <select id="h-balcony">
+                    <option value="Đông - Nam" selected>Đông - Nam</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Đông">Đông</option>
+                    <option value="Bắc">Bắc</option>
+                    <option value="Tây">Tây</option>
+                    <option value="Unknown">Chưa rõ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="h-legal">Pháp lý</label>
+                  <select id="h-legal">
+                    <option value="Have certificate" selected>Sổ đỏ / Sổ hồng</option>
+                    <option value="Sale contract">Hợp đồng mua bán</option>
+                    <option value="Unknown">Đang cập nhật</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="h-furn">Nội thất</label>
+                  <select id="h-furn">
+                    <option value="Full" selected>Nội thất đầy đủ</option>
+                    <option value="Basic">Nội thất cơ bản</option>
+                    <option value="Unknown">Nhà thô</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-indigo btn-full" id="btn-housing-predict">
+                💰 Định giá Bất động sản Ngay
+              </button>
+            </div>
+          </section>
+
+          <section class="glass-card panel-right">
+            <div class="glass-head">
+              <div>
+                <h2>📊 Báo cáo Định giá &amp; Biên độ Thị trường</h2>
+                <span class="sub-note">Phân khúc thị trường và các điểm cộng giá trị nổi bật của căn nhà</span>
+              </div>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="result-bento">
+                <div class="stat-tile tile-indigo">
+                  <span class="st-label">Phân khúc</span>
+                  <strong class="st-val" id="h-res-segment">--</strong>
+                </div>
+                <div class="stat-tile">
+                  <span class="st-label">Khoảng giá tham khảo</span>
+                  <strong class="st-val" id="h-res-range">--</strong>
+                </div>
+              </div>
+
+              <div class="range-visual-box">
+                <div class="rv-head">
+                  <span>Thang giá trị ước tính</span>
+                  <span>0 → 20+ Tỷ VNĐ</span>
+                </div>
+                <div class="rv-track">
+                  <div class="rv-fill" id="h-range-fill" style="width: 36%"></div>
+                </div>
+              </div>
+
+              <div class="detail-box">
+                <h3>✨ Yếu tố ảnh hưởng đến giá trị căn nhà</h3>
+                <ul id="h-res-highlights" class="clean-list">
+                  <li>Đang tải kết quả định giá...</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3: CHỨNG KHOÁN VN30 & THỊ TRƯỜNG VÀNG                        -->
+      <!-- ================================================================ -->
+      <section class="tab-panel" id="tab-market">
+        <div class="hero-banner hero-market">
+          <div class="hero-copy">
+            <span class="hero-kicker">TÀI CHÍNH • CỔ PHIẾU VN30 &amp; VÀNG</span>
+            <h1>Phân tích Thị trường &amp; Kinh tế Vĩ mô</h1>
+            <p>Theo dõi nhanh cổ phiếu đầu ngành (FPT, HPG, VCB), giá vàng SJC/XAU và đặt câu hỏi phân tích đầu tư.</p>
+          </div>
+          <div class="hero-badges-col">
+            <span class="hero-chip" id="chip-fpt">💻 FPT • ROE 28.5%</span>
+            <span class="hero-chip" id="chip-hpg">🏗️ HPG • P/E 13.8x</span>
+            <span class="hero-chip" id="chip-vcb">🏦 VCB • ROE 21.6%</span>
+            <span class="hero-chip" id="chip-xau">🪙 Vàng XAU &amp; SJC</span>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <section class="glass-card panel-left">
+            <div class="glass-head">
+              <h2>🪙 Mã &amp; Tài sản Nổi bật</h2>
+              <span class="head-badge">Bấm để hỏi nhanh</span>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="field-group">
+                <label>Cổ phiếu VN30</label>
+                <div id="market-stock-list" class="market-cards">Đang tải dữ liệu...</div>
+              </div>
+              <div class="field-group">
+                <label>Thị trường Vàng</label>
+                <div id="market-gold-list" class="market-cards">Đang tải dữ liệu...</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="glass-card panel-right">
+            <div class="glass-head">
+              <div>
+                <h2>💹 Trợ lý Phân tích Đầu tư</h2>
+                <span class="sub-note">Bấm trực tiếp các thẻ bên trái hoặc chọn chủ đề bên dưới</span>
+              </div>
+              <button class="btn btn-ghost" id="btn-market-clear">🔄 Làm mới</button>
+            </div>
+
+            <div class="quick-prompts">
+              <button class="qbtn market-qbtn" data-cat="stock" data-q="Động lực tăng trưởng AI và chỉ số ROE của cổ phiếu FPT là gì?">💻 Triển vọng FPT</button>
+              <button class="qbtn market-qbtn" data-cat="stock" data-q="Cổ phiếu HPG Hòa Phát và đại dự án Dung Quất 2 có gì đáng chú ý?">🏗️ Chu kỳ thép HPG</button>
+              <button class="qbtn market-qbtn" data-cat="stock" data-q="Lợi thế CASA của Vietcombank VCB và tác động khi NHNN hạ lãi suất?">🏦 Ngân hàng VCB</button>
+              <button class="qbtn market-qbtn qbtn-warn" data-cat="gold" data-q="Vì sao giá vàng miếng SJC trong nước thường chênh lệch cao so với thế giới?">🪙 Chênh lệch SJC</button>
+              <button class="qbtn market-qbtn" data-cat="gold" data-q="Vàng hiện tại đang tăng hay giảm và chịu ảnh hưởng gì từ FED, DXY?">🌐 Vàng tăng hay giảm?</button>
+            </div>
+
+            <div class="chat-messages" id="market-chat-messages">
+              <div class="msg msg-bot">
+                <div class="msg-avatar">💹</div>
+                <div class="msg-bubble">
+                  <p>Xin chào! Bạn có thể bấm trực tiếp vào bất kỳ thẻ cổ phiếu/vàng nào ở cột trái hoặc hỏi về giá &amp; xu hướng hiện tại của <strong>Vàng (XAU/SJC)</strong>, <strong>FPT</strong>, <strong>HPG</strong>, <strong>VCB</strong>.</p>
+                </div>
+              </div>
+            </div>
+
+            <form class="chat-input-bar" id="market-chat-form">
+              <input type="text" id="market-chat-input" placeholder="Hỏi về FPT, HPG, VCB, lãi suất NHNN/FED hoặc giá vàng SJC, XAU..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary btn-amber" id="btn-market-send">Phân tích ➤</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4: DỰ ĐOÁN RỦI RO RỜI MẠNG TELCO                            -->
+      <!-- ================================================================ -->
+      <section class="tab-panel" id="tab-telco">
+        <div class="hero-banner hero-telco">
+          <div class="hero-copy">
+            <span class="hero-kicker">CHĂM SÓC KHÁCH HÀNG • 7.043 THUÊ BAO</span>
+            <h1>Dự báo Nguy cơ Khách hàng Rời mạng</h1>
+            <p>Phát hiện sớm nhóm thuê bao có nguy cơ hủy dịch vụ và đề xuất kịch bản giữ chân hiệu quả.</p>
+          </div>
+          <div class="hero-kpi-card">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 100 100" class="radial-svg">
+                <circle class="gauge-track" cx="50" cy="50" r="40" />
+                <circle class="gauge-fill" id="telco-gauge-arc" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+              </svg>
+              <div class="gauge-center">
+                <strong id="t-res-prob">--%</strong>
+                <span>Rời mạng</span>
+              </div>
+            </div>
+            <div class="kpi-meta">
+              <div class="kpi-row">
+                <span>Mức rủi ro</span>
+                <strong id="t-res-tier">Chưa đánh giá</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <section class="glass-card panel-left">
+            <div class="glass-head">
+              <h2>📡 Hồ sơ Thuê bao</h2>
+              <span class="head-badge">Kịch bản nhanh</span>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="preset-row">
+                <button type="button" class="qbtn qbtn-danger telco-preset" data-tenure="3" data-contract="Month-to-month" data-net="Fiber optic" data-pay="Electronic check" data-charge="88" data-sec="No" data-tech="No">⚠️ Khách hàng dễ rời mạng</button>
+                <button type="button" class="qbtn telco-preset" data-tenure="54" data-contract="Two year" data-net="DSL" data-pay="Bank transfer (automatic)" data-charge="55" data-sec="Yes" data-tech="Yes">✅ Khách hàng gắn bó</button>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="t-tenure">Thâm niên (tháng)</label>
+                  <input type="number" id="t-tenure" min="0" max="72" step="1" value="6" />
+                </div>
+                <div class="field-group">
+                  <label for="t-charge">Cước/tháng (USD)</label>
+                  <input type="number" id="t-charge" min="15" max="150" step="1" value="85" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="t-contract">Loại hợp đồng</label>
+                <select id="t-contract">
+                  <option value="Month-to-month" selected>Gia hạn từng tháng</option>
+                  <option value="One year">Hợp đồng 1 năm</option>
+                  <option value="Two year">Hợp đồng 2 năm</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="t-internet">Gói Internet</label>
+                <select id="t-internet">
+                  <option value="Fiber optic" selected>Cáp quang Fiber optic</option>
+                  <option value="DSL">Cáp đồng DSL</option>
+                  <option value="No">Không dùng Internet</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="t-pay">Thanh toán</label>
+                <select id="t-pay">
+                  <option value="Electronic check" selected>Séc điện tử thủ công</option>
+                  <option value="Mailed check">Qua bưu điện</option>
+                  <option value="Bank transfer (automatic)">Chuyển khoản tự động</option>
+                  <option value="Credit card (automatic)">Thẻ tín dụng tự động</option>
+                </select>
+              </div>
+
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="t-sec">Bảo mật</label>
+                  <select id="t-sec">
+                    <option value="No" selected>Chưa dùng</option>
+                    <option value="Yes">Có sử dụng</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="t-tech">Hỗ trợ KT</label>
+                  <select id="t-tech">
+                    <option value="No" selected>Chưa dùng</option>
+                    <option value="Yes">Có sử dụng</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-rose btn-full" id="btn-telco-predict">
+                📡 Đánh giá Nguy cơ Rời mạng
+              </button>
+            </div>
+          </section>
+
+          <section class="glass-card panel-right">
+            <div class="glass-head">
+              <div>
+                <h2>🎯 Đề xuất Giữ chân &amp; Yếu tố Ảnh hưởng</h2>
+                <span class="sub-note">Chiến lược chăm sóc phù hợp với hồ sơ thuê bao</span>
+              </div>
+            </div>
+            <div class="glass-body scroll-y">
+              <div class="action-callout">
+                <span class="ac-tag">HÀNH ĐỘNG KHUYẾN NGHỊ</span>
+                <p id="t-res-action">Đang phân tích hồ sơ khách hàng...</p>
+              </div>
+
+              <div class="detail-box">
+                <h3>🔍 Lý do &amp; Đặc điểm chính</h3>
+                <ul id="t-res-factors" class="clean-list">
+                  <li>Đang tải kết quả...</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=20261129_8"></script>
+</body>
+</html>
