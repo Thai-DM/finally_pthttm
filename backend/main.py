@@ -105,21 +105,21 @@ class PatientPayload(BaseModel):
     Glucose: float = Field(145.0, ge=20.0, le=800.0)
     HbA1c: Optional[float] = Field(None, ge=3.5, le=20.0)
     BMI: Optional[float] = Field(None, ge=10.0, le=70.0)
-    Age: int = Field(48, ge=1, le=120)
-    BloodPressure: float = Field(120.0, ge=40.0, le=260.0)
-    SkinThickness: float = Field(25.0, ge=0.0, le=100.0)
-    Insulin: float = Field(120.0, ge=0.0, le=900.0)
-    DiabetesPedigreeFunction: float = Field(0.6, ge=0.0, le=5.0)
-    Pregnancies: int = Field(0, ge=0, le=20)
-    egfr: float = Field(75.0, ge=5.0, le=150.0)
-    weight_kg: float = Field(68.0, ge=25.0, le=220.0)
-    height_cm: float = Field(165.0, ge=100.0, le=220.0)
+    Age: Optional[int] = Field(None, ge=1, le=120)
+    BloodPressure: Optional[float] = Field(None, ge=40.0, le=260.0)
+    SkinThickness: Optional[float] = Field(None, ge=0.0, le=100.0)
+    Insulin: Optional[float] = Field(None, ge=0.0, le=900.0)
+    DiabetesPedigreeFunction: Optional[float] = Field(None, ge=0.0, le=5.0)
+    Pregnancies: Optional[int] = Field(None, ge=0, le=20)
+    egfr: Optional[float] = Field(None, ge=5.0, le=150.0)
+    weight_kg: Optional[float] = Field(None, ge=25.0, le=220.0)
+    height_cm: Optional[float] = Field(None, ge=100.0, le=220.0)
     Hypertension: int = Field(0, ge=0, le=1)
     HeartDisease: int = Field(0, ge=0, le=1)
-    HighCholesterol: int = Field(0, ge=0, le=1)
+    HighCholesterol: Optional[int] = Field(None, ge=0, le=1)
     Smoking: int = Field(0, ge=0, le=1)
     PhysicalActivity: int = Field(1, ge=0, le=1)
-    GenderMale: int = Field(1, ge=0, le=1)
+    GenderMale: Optional[int] = Field(None, ge=0, le=1)
     medication: str = ""
     symptoms: List[str] = Field(default_factory=list)
 
@@ -272,11 +272,10 @@ def health_check() -> Dict[str, Any]:
 def run_consultation(req: ConsultRequest) -> Dict[str, Any]:
     t0 = time.time()
     p_dict = req.patient.model_dump()
-    if p_dict.get("BMI") is None:
+    if p_dict.get("BMI") is None and p_dict.get("weight_kg") and p_dict.get("height_cm"):
         h_m = p_dict["height_cm"] / 100.0
-        p_dict["BMI"] = round(p_dict["weight_kg"] / (h_m * h_m), 2) if h_m > 0 else 24.0
-    if p_dict.get("HbA1c") is None:
-        p_dict.pop("HbA1c", None)
+        if h_m > 0:
+            p_dict["BMI"] = round(p_dict["weight_kg"] / (h_m * h_m), 2)
 
     auto_extracted = extract_metrics_from_chat(req.query, only_self_report=True)
     notes: List[str] = []
@@ -292,7 +291,7 @@ def run_consultation(req: ConsultRequest) -> Dict[str, Any]:
             notes.append(f"HbA1c **{p_dict['HbA1c']:.1f}%**")
         if "weight_kg" in auto_extracted:
             p_dict["weight_kg"] = float(auto_extracted["weight_kg"])
-            h_m = p_dict["height_cm"] / 100.0
+            h_m = (p_dict.get("height_cm") or 165.0) / 100.0
             if h_m > 0:
                 p_dict["BMI"] = round(p_dict["weight_kg"] / (h_m * h_m), 2)
             notes.append(f"Cân nặng **{p_dict['weight_kg']:.1f} kg**")
@@ -302,6 +301,14 @@ def run_consultation(req: ConsultRequest) -> Dict[str, Any]:
         if "egfr" in auto_extracted:
             p_dict["egfr"] = float(auto_extracted["egfr"])
             notes.append(f"eGFR **{p_dict['egfr']:.0f} mL/phút**")
+
+    for opt_k in (
+        "HbA1c", "BMI", "Age", "BloodPressure", "SkinThickness", "Insulin",
+        "DiabetesPedigreeFunction", "Pregnancies", "egfr", "weight_kg",
+        "height_cm", "HighCholesterol", "GenderMale",
+    ):
+        if p_dict.get(opt_k) is None:
+            p_dict.pop(opt_k, None)
 
     result = coordinator.consult(p_dict, req.query)
     if notes and result.get("doctor_response"):
@@ -595,9 +602,13 @@ def diabetes_calendar_ics_endpoint(req: ScheduleRequest) -> Dict[str, Any]:
 @app.post("/api/diabetes/simulate")
 def diabetes_simulate_endpoint(req: SimulateRequest) -> Dict[str, Any]:
     base_dict = req.patient.model_dump()
-    h_m = max(1.0, base_dict["height_cm"] / 100.0)
+    h_cm = float(base_dict.get("height_cm") or 165.0)
+    w_kg = float(base_dict.get("weight_kg") or 68.0)
+    h_m = max(1.0, h_cm / 100.0)
+    base_dict["height_cm"] = h_cm
+    base_dict["weight_kg"] = w_kg
     if base_dict.get("BMI") is None:
-        base_dict["BMI"] = round(base_dict["weight_kg"] / (h_m * h_m), 2)
+        base_dict["BMI"] = round(w_kg / (h_m * h_m), 2)
     if base_dict.get("HbA1c") is None:
         base_dict.pop("HbA1c", None)
 

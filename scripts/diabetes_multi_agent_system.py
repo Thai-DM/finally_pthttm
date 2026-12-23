@@ -285,11 +285,16 @@ class DiagnosticAgent:
                     "Text Tiền sử [HIST]",
                 ]
                 attn_scores = info["cls_attention"][0].cpu().numpy()
-                top_attn_idx = np.argsort(attn_scores)[::-1][:3]
+                has_text_signal = bool(tensor_t.abs().sum().item() > 0)
+                num_feat_len = len(MOE_FEATURE_COLS)
+                observed_indices = [
+                    i for i in np.argsort(attn_scores)[::-1]
+                    if (i < num_feat_len and float(tensor_m[0, i].item()) > 0.5)
+                    or (i >= num_feat_len and i < len(token_labels) and has_text_signal)
+                ]
                 top_attention_features = [
                     {"feature": token_labels[i], "weight": round(float(attn_scores[i]), 4)}
-                    for i in top_attn_idx
-                    if i < len(token_labels)
+                    for i in observed_indices[:3]
                 ]
         else:
             vals = []
@@ -1482,9 +1487,9 @@ class MenuCrawlerAgent:
 
         rng = _rnd.Random(seed * 97 + 13)
         excl_set = set(exclude or [])
-        glucose = float(patient_dict.get("Glucose", 145.0))
-        egfr = float(patient_dict.get("egfr", 75.0))
-        bp = float(patient_dict.get("BloodPressure", 126.0))
+        glucose = float(patient_dict.get("Glucose") if patient_dict.get("Glucose") is not None else 145.0)
+        egfr = float(patient_dict.get("egfr") if patient_dict.get("egfr") is not None else 75.0)
+        bp = float(patient_dict.get("BloodPressure") if patient_dict.get("BloodPressure") is not None else 126.0)
         has_htn = bool(patient_dict.get("Hypertension", 0)) or bp >= 140.0
         renal_caution = egfr < 60.0
 
@@ -1642,10 +1647,10 @@ def build_goal_roadmap_and_menu(
 ) -> Dict[str, Any]:
     """Kết hợp mục tiêu What-If (Cân nặng, Glucose, HbA1c) thành Lộ trình từng tuần, Định mức Calo/Carb & Thực đơn 7 ngày cá nhân hóa."""
     import math as _math
-    cur_w = float(patient_dict.get("weight_kg", 68.0))
-    cur_h = float(patient_dict.get("height_cm", 165.0))
-    age = int(patient_dict.get("Age", 48))
-    cur_g = float(patient_dict.get("Glucose", 145.0))
+    cur_w = float(patient_dict.get("weight_kg") or 68.0)
+    cur_h = float(patient_dict.get("height_cm") or 165.0)
+    age = int(patient_dict.get("Age") or 48)
+    cur_g = float(patient_dict.get("Glucose") if patient_dict.get("Glucose") is not None else 145.0)
     cur_a1c = float(patient_dict.get("HbA1c") or round((cur_g + 46.7) / 28.7, 1))
     tgt_w = float(target_weight_kg)
     tgt_g = float(target_glucose)
@@ -2045,7 +2050,10 @@ class DiabetesMultiAgentCoordinator:
         medication = patient_data.get('medication', '')
         raw_egfr = patient_data.get('egfr') if patient_data.get('egfr') is not None else patient_data.get('eGFR')
         has_egfr = raw_egfr is not None
-        egfr = float(raw_egfr if raw_egfr is not None else 90.0)
+        egfr = float(raw_egfr if has_egfr else 75.0)
+        raw_bp = patient_data.get('BloodPressure') if patient_data.get('BloodPressure') is not None else patient_data.get('blood_pressure')
+        has_bp = raw_bp is not None
+        has_bmi = bool(patient_data.get('BMI') is not None or (patient_data.get('weight_kg') is not None and patient_data.get('height_cm') is not None))
         height = float(patient_data.get('height_cm') or 165.0)
         if 'weight_kg' in patient_data and patient_data.get('weight_kg'):
             weight = float(patient_data['weight_kg'])
@@ -2056,12 +2064,12 @@ class DiabetesMultiAgentCoordinator:
         else:
             weight = 68.0
             bmi_est = weight / ((height / 100.0) ** 2)
-        age = int(patient_data.get('Age', 48))
+        age = int(patient_data.get('Age') or 48)
         cv_risk = float(
             1.0 if (
                 float(patient_data.get('HeartDisease', 0) or 0) >= 1
                 or float(patient_data.get('Hypertension', 0) or 0) >= 1
-                or float(patient_data.get('BloodPressure', 80) or 80) >= 140
+                or float(raw_bp or 80) >= 140
             ) else 0.0
         )
 
@@ -2074,7 +2082,7 @@ class DiabetesMultiAgentCoordinator:
 
         # 2. Xác định ngữ cảnh & mức thiếu xét nghiệm -> Safe Dueling Double DQN chọn hành động điều phối
         q_low = user_query.lower()
-        if medication or any(w in q_low for w in ['thuốc', 'metformin', 'egfr', 'insulin', 'suy thận']):
+        if any(w in q_low for w in ['thuốc', 'metformin', 'egfr', 'insulin', 'suy thận', 'acarbose', 'glimepiride', 'sglt2', 'gliclazide']):
             domain = 'medication'
         elif any(w in q_low for w in ['biến chứng', 'mắt', 'tim', 'tê', 'bàn chân']):
             domain = 'complication'
@@ -2083,8 +2091,8 @@ class DiabetesMultiAgentCoordinator:
         else:
             domain = 'general'
 
-        missing_count = (1 if hba1c <= 0 else 0) + (0 if has_egfr else 1)
-        missing_labs_ratio = round(missing_count / 2.0, 2)
+        missing_count = (1 if hba1c <= 0 else 0) + (0 if has_egfr else 1) + (0 if has_bp else 1)
+        missing_labs_ratio = round(missing_count / 3.0, 2)
 
         rl_expl = self.rl_agent.select_orchestrator_action(
             is_emergency=is_emergency,
@@ -2101,7 +2109,7 @@ class DiabetesMultiAgentCoordinator:
         )
         rl_action_name = rl_expl["chosen_action_name"]
 
-        # Chạy Clinical Treatment Safe Dueling DDQN đề xuất phác đồ cá nhân hóa
+        # Chạy Clinical Treatment Safe Dueling DDQN đề xuất phác đồ cá nhân hóa (chỉ gợi ý nếu đủ bối cảnh hoặc khẩn cấp)
         treatment_rl = self.rl_agent.recommend_treatment_policy(
             glucose=glucose,
             hba1c=hba1c,
@@ -2112,14 +2120,33 @@ class DiabetesMultiAgentCoordinator:
         )
 
         # 3. Điều phối có điều kiện (RL Policy quyết định kích hoạt Tác tử nào thay vì chạy cứng tất cả)
+        is_comprehensive_eval = any(
+            w in q_low for w in ['đánh giá', 'toàn diện', 'chỉ số của tôi', 'bệnh án', 'khám tổng thể']
+        )
         run_kg = rl_action_name in ("QUERY_NEO4J_GRAPHRAG", "ORCHESTRATE_HYBRID_RESPONSE")
         run_nutri = (
-            rl_action_name in ("GENERATE_LIFESTYLE_PLAN", "ORCHESTRATE_HYBRID_RESPONSE", "CALL_MOE_TRANSFORMER_DIAGNOSIS", "ASK_MISSING_BIOMARKERS")
+            has_bmi
+            and (
+                is_comprehensive_eval
+                or rl_action_name in ("GENERATE_LIFESTYLE_PLAN", "ORCHESTRATE_HYBRID_RESPONSE", "CALL_MOE_TRANSFORMER_DIAGNOSIS", "ASK_MISSING_BIOMARKERS")
+            )
             and not is_emergency
         )
 
+        named_drugs = (
+            "metformin", "glucophage", "insulin", "sglt2", "empagliflozin", "dapagliflozin",
+            "jardiance", "gliclazide", "glimepiride", "diamicron", "sulfonylurea",
+            "acarbose", "glucobay", "pioglitazone", "rosiglitazone", "repaglinide",
+            "sitagliptin", "semaglutide", "liraglutide", "ozempic",
+        )
+        has_named_drug = any(d in q_low for d in named_drugs)
+        kg_query = (
+            f"{user_query} {medication}"
+            if (domain == "medication" and medication and not has_named_drug and any(w in q_low for w in ["đang uống", "đang dùng", "tôi", "mình", "thuốc này"]))
+            else user_query
+        )
         if run_kg and not is_emergency:
-            kg_out = self.knowledge_agent.run(user_query + " " + medication)
+            kg_out = self.knowledge_agent.run(kg_query)
         else:
             kg_out = {
                 "agent_name": self.knowledge_agent.name,
@@ -2169,8 +2196,11 @@ class DiabetesMultiAgentCoordinator:
         import unicodedata
         q = user_query.strip().lower()
         q_no_acc = "".join([c for c in unicodedata.normalize('NFKD', q) if not unicodedata.combining(c)]).replace('đ', 'd').replace('Đ', 'D')
-        q_both = q + " " + q_no_acc
+        # Chuẩn hóa một số lỗi gõ Telex phổ biến (vd: uoogns -> uong, thuooscs -> thuoc)
+        q_clean_typo = re.sub(r"\bu+o+n*g+n*s+\b", "uong", q_no_acc)
+        q_both = q + " " + q_no_acc + " " + q_clean_typo
         parts = []
+        suppress_missing_prompt = False
 
         def contains_term(text: str, terms: List[str]) -> bool:
             for t in terms:
@@ -2182,8 +2212,55 @@ class DiabetesMultiAgentCoordinator:
                         return True
             return False
 
-        # --- ƯU TIÊN 1: THUỐC ĐIỀU TRỊ (METFORMIN, INSULIN, SGLT2i, SULFONYLUREA) & EGFR ---
-        if contains_term(q_both, ["insulin", "tiêm insulin", "tiem insulin", "lantus", "novorapid"]):
+        has_self_ref = contains_term(q_both, ["tôi", "toi", "mình", "minh", "em", "chỉ số này", "chi so nay", "hồ sơ", "ho so"])
+        has_third_party_cue = contains_term(q_both, [
+            "thầy", "thay", "cô", "co", "bố", "bo", "mẹ", "me", "ông", "ong", "bà", "ba",
+            "anh", "chị", "chi", "chú", "chu", "bác", "bac", "người thân", "nguoi than", "bạn ấy", "ban ay",
+        ])
+        has_inline_metrics = bool(
+            re.search(r"\b\d{2,3}(?:[.,]\d+)?\s*(?:mg/dl|mmol/l|%)\b", q_both)
+            or any(w in q_both for w in [
+                "buồn nôn", "buon non", "nôn", "non", "lơ mơ", "lo mo", "ngất", "ngat",
+                "sốt", "sot", "đau ngực", "dau nguc", "khó thở", "kho tho", "loét", "loet", "tụt đường", "tut duong",
+            ])
+        )
+        is_unspecified_third_party = bool(has_third_party_cue and not has_self_ref and not has_inline_metrics)
+
+        # --- CHỐT CHẶN ĐỐI TƯỢNG NGƯỜI THỨ 3 CHƯA CÓ HỒ SƠ (VÍ DỤ: "thầy quế cần uống thuốc gì", "thầy quế có cần đi viện ko") ---
+        if is_unspecified_third_party and contains_term(q_both, [
+            "đi viện", "di vien", "nhập viện", "nhap vien", "vào viện", "vao vien",
+            "bệnh viện", "benh vien", "cấp cứu", "cap cuu", "đi khám", "di kham",
+            "nguy hiểm không", "nguy hiem khong", "có sao không", "co sao khong",
+        ]):
+            suppress_missing_prompt = True
+            parts.append(
+                f"🏥 **CHƯA ĐỦ DỮ LIỆU ĐỂ KẾT LUẬN CÓ CẦN ĐI VIỆN CHO NGƯỜI ĐƯỢC HỎI:**\n\n"
+                f"- Hệ thống hiện **chưa có chỉ số đường huyết, HbA1c, eGFR hay triệu chứng thực tế** của người bạn vừa nhắc tên *(bảng bên trái đang hiển thị hồ sơ mặc định trên màn hình, không phải của người đó)*.\n\n"
+                f"🚨 **4 DẤU HIỆU BẮT BUỘC ĐI VIỆN / GỌI CẤP CỨU 115 NGAY (ADA 2024):**\n"
+                f"1. **Hạ đường huyết nặng (`< 70 mg/dL` hoặc `< 54 mg/dL`):** Vã mồ hôi lạnh, run tay chân, lơ mơ, co giật hoặc không tỉnh táo để tự uống nước đường.\n"
+                f"2. **Tăng đường huyết cấp (`≥ 250 mg/dL` kèm buồn nôn, nôn ói, đau bụng, thở nhanh sâu, hơi thở mùi trái cây):** Nghi *Nhiễm toan Ceton (DKA)*, hoặc đường huyết **≥ 600 mg/dL** (*Tăng áp lực thẩm thấu HHS*).\n"
+                f"3. **Biến chứng / Nhiễm trùng cấp:** Đau thắt ngực, khó thở, yếu liệt nửa người, sốt cao mất nước hoặc vết loét bàn chân sưng tấy, chảy mủ lan rộng.\n"
+                f"4. **Nếu không có triệu chứng trên** và đường huyết đo được ở vùng an toàn (`80–180 mg/dL`): có thể theo dõi tại nhà và đặt lịch khám chuyên khoa định kỳ.\n\n"
+                f"👉 *Gợi ý:* Hãy nhập chỉ số của người cần hỏi vào bảng bên trái (hoặc nhắn kèm số đo/triệu chứng như: `\"Đường huyết 280 mg/dL, buồn nôn có cần đi viện không?\"`) để bác sĩ AI đánh giá chính xác ngay."
+            )
+
+        elif is_unspecified_third_party and contains_term(q_both, [
+            "thuốc", "thuoc", "uống gì", "uong gi", "uong thuoc", "phác đồ", "phac do", "chữa", "chua", "điều trị", "dieu tri",
+        ]):
+            suppress_missing_prompt = True
+            parts.append(
+                f"💊 **CHƯA ĐỦ CHỈ SỐ ĐỂ CHỈ ĐỊNH THUỐC CỤ THỂ CHO NGƯỜI ĐƯỢC HỎI:**\n\n"
+                f"- Hệ thống **không dùng chỉ số hồ sơ đang mở trên màn hình** để gợi ý thuốc cho người bạn vừa nhắc tên, vì chưa biết **Đường huyết, HbA1c, chức năng thận (eGFR) và bệnh nền tim mạch** của người đó.\n\n"
+                f"📋 **NGUYÊN TẮC CHỌN THUỐC ĐÁI THÁO ĐƯỜNG CHUẨN ADA 2024 / BỘ Y TẾ:**\n"
+                f"1. **Đái tháo đường Type 2 mới phát hiện (`eGFR ≥ 30 mL/phút`):** Thuốc nền tảng đầu tay thường là **Metformin** (uống trong/sau bữa ăn), kết hợp ăn GI thấp và vận động 150 phút/tuần.\n"
+                f"2. **Có bệnh tim mạch, suy tim hoặc suy thận (`eGFR 30–60`):** Bác sĩ thường ưu tiên phối hợp thêm nhóm bảo vệ tim–thận **SGLT2i** (Empagliflozin / Dapagliflozin) hoặc **GLP-1 RA**.\n"
+                f"3. **Suy thận nặng (`eGFR < 30 mL/phút`):** **Chống chỉ định tuyệt đối Metformin**, chuyển sang liệu pháp an toàn cho thận như **Insulin** hoặc nhóm ức chế **DPP-4** chỉnh liều.\n"
+                f"4. **Đường huyết quá cao (`HbA1c ≥ 9–10%` hoặc `Glucose ≥ 250–300 mg/dL`):** Cần **Insulin** khởi trị sớm để hạ độc tính đường huyết.\n\n"
+                f"👉 *Lưu ý an toàn:* Không tự ý mua thuốc uống theo đơn người khác. Hãy nhập **Đường huyết, HbA1c và eGFR** của người cần tư vấn (hoặc nhắn trực tiếp vào khung chat) để hệ thống **Safe Dueling DDQN** gợi ý phác đồ phù hợp!"
+            )
+
+        # --- ƯU TIÊN 1: THUỐC ĐẶC HIỆU (INSULIN, SGLT2i, SULFONYLUREA, METFORMIN & EGFR) ---
+        elif contains_term(q_both, ["insulin", "tiêm insulin", "tiem insulin", "lantus", "novorapid"]):
             parts.append(
                 f"💉 **HƯỚNG DẪN DÙNG INSULIN AN TOÀN:**\n\n"
                 f"- **Vị trí tiêm & Luân phiên:** Nên tiêm vùng bụng (cách rốn ít nhất 5 cm), mặt ngoài đùi hoặc mặt sau cánh tay; **luân chuyển điểm tiêm mỗi ngày** để tránh loạn dưỡng mỡ dưới da.\n"
@@ -2203,8 +2280,15 @@ class DiabetesMultiAgentCoordinator:
                 f"- **Cách uống đúng:** Thường uống **trước bữa ăn sáng 15–30 phút** (hoặc ngay trước ăn với dạng phóng thích chậm MR).\n"
                 f"- **Cảnh báo quan trọng:** Thuốc kích thích tụy tiết insulin mạnh nên **tuyệt đối không bỏ bữa** sau khi đã uống thuốc để tránh tụt đường huyết đột ngột (< 70 mg/dL)."
             )
-        elif contains_term(q_both, ["metformin", "suy thận", "suy than", "egfr", "uống thuốc", "uong thuoc", "chống chỉ định", "chong chi dinh", "lactic", "thuốc", "thuoc"]):
-            if egfr < 30.0:
+        elif contains_term(q_both, ["metformin", "glucophage", "biguanide", "suy thận", "suy than", "egfr", "chống chỉ định", "chong chi dinh", "lactic"]):
+            if not has_egfr:
+                parts.append(
+                    f"⚠️ **CHƯA CÓ CHỈ SỐ CHỨC NĂNG THẬN (eGFR) ĐỂ ĐÁNH GIÁ AN TOÀN METFORMIN:**\n\n"
+                    f"- Bạn đang bỏ trống **eGFR thận**, nên hệ thống **không tự suy đoán chức năng thận bình thường**.\n"
+                    f"- **Quy tắc an toàn ADA 2024 / Bộ Y tế:** Metformin là thuốc đầu tay, nhưng **chống chỉ định tuyệt đối khi eGFR < 30 mL/phút** và phải giảm liều tối đa 1.000 mg/ngày khi eGFR 30–44 mL/phút.\n"
+                    f"- 👉 Hãy nhập chỉ số **eGFR** (hoặc dùng mục *Tính eGFR từ Creatinine* bên trái) để bác sĩ kiểm tra chính xác an toàn dùng thuốc cho bạn."
+                )
+            elif egfr < 30.0:
                 parts.append(
                     f"⛔ **CẢNH BÁO AN TOÀN QUAN TRỌNG VỀ THUỐC:**\n"
                     f"Với chỉ số độ lọc cầu thận hiện tại của bạn là **eGFR = {egfr:.0f} mL/phút** (< 30 mL/phút):\n\n"
@@ -2227,6 +2311,36 @@ class DiabetesMultiAgentCoordinator:
                     f"- Thuốc không gây hạ đường huyết khi dùng đơn độc và hỗ trợ kiểm soát cân nặng rất tốt."
                 )
 
+        # --- ƯU TIÊN 1B: HỎI CHUNG VỀ THUỐC / PHÁC ĐỒ ("uống thuốc gì", "dùng thuốc nào") -> DÙNG SAFE RL + GRAPHRAG ---
+        elif contains_term(q_both, ["thuốc", "thuoc", "uống gì", "uong gi", "uống thuốc", "uong thuoc", "phác đồ", "phac do", "điều trị", "dieu tri"]) and not any(
+            w in q_both for w in ["acarbose", "pioglitazone", "rosiglitazone", "repaglinide", "sitagliptin", "dpp-4", "dpp4", "semaglutide", "ozempic"]
+        ):
+            if kg_out.get("skipped_by_rl"):
+                kg_out = self.knowledge_agent.run(user_query)
+            egfr_summary = f"**{egfr:.0f} mL/phút**" if has_egfr else "**Chưa nhập** *(cần xét nghiệm Creatinine/eGFR trước khi kê Metformin)*"
+            blocked = treatment_rl.get("blocked_unsafe_actions", []) if treatment_rl else []
+            blocked_line = (
+                f"\n- **Nhóm thuốc cần tránh / khóa an toàn:** `{', '.join(blocked)}`."
+                if blocked else ""
+            )
+            kg_facts = kg_out.get("graph_triplets", []) or []
+            kg_bullets = "\n".join(
+                f"  * `{ft['head']}` ──[**{ft['relation']}**]──> `{ft['tail']}`"
+                + (f": *{ft['description']}*" if ft.get("description") else "")
+                for ft in kg_facts[:3]
+            )
+            parts.append(
+                f"💊 **GỢI Ý PHÁC ĐỒ ĐIỀU TRỊ CÁ NHÂN HÓA (SAFE DEEP RL + NEO4J KG):**\n\n"
+                f"- **Chỉ số hồ sơ hiện tại:** Đường huyết **{glucose:.1f} mg/dL**"
+                + (f", HbA1c **{hba1c:.1f}%**" if hba1c > 0 else "")
+                + f", eGFR {egfr_summary}"
+                + (f", đang dùng **{medication}**" if medication else "") + ".\n"
+                f"- **Khuyến nghị từ Safe Dueling DDQN:** **{treatment_rl['recommended_description_vi']}**"
+                f"{blocked_line}\n"
+                + (f"\n🔗 **Căn cứ tri thức từ Đồ thị Neo4j:**\n{kg_bullets}\n" if kg_bullets else "")
+                + f"\n> ⚠️ *Mọi thay đổi liều lượng hoặc thêm thuốc mới cần được bác sĩ chuyên khoa Nội tiết thăm khám và kê đơn trực tiếp.*"
+            )
+
         # --- ƯU TIÊN 2: BIẾN CHỨNG (MẮT, THẬN, BÀN CHÂN, TIM MẠCH) ---
         elif contains_term(q_both, ["biến chứng", "bien chung", "mắt", "mat", "võng mạc", "vong mac", "tê chân", "te chan", "bàn chân", "ban chan", "tim", "suy tim"]):
             parts.append(
@@ -2237,14 +2351,81 @@ class DiabetesMultiAgentCoordinator:
                 f"- **4. Biến chứng tim mạch:** Duy trì huyết áp dưới 130/80 mmHg và kiểm soát mỡ máu LDL-C dưới 1.8 mmol/L."
             )
 
+        # --- ƯU TIÊN 2B: NHU CẦU ĐI VIỆN / NHẬP VIỆN / CẤP CỨU / ĐI KHÁM ---
+        elif contains_term(q_both, [
+            "đi viện", "di vien", "nhập viện", "nhap vien", "vào viện", "vao vien",
+            "bệnh viện", "benh vien", "cấp cứu", "cap cuu", "đi khám", "di kham",
+            "nguy hiểm không", "nguy hiem khong", "có sao không", "co sao khong",
+        ]):
+            has_self_ref = contains_term(q_both, ["tôi", "toi", "mình", "minh", "em", "chỉ số này", "chi so nay", "hồ sơ", "ho so"])
+            has_third_party_cue = contains_term(q_both, [
+                "thầy", "thay", "cô", "co", "bố", "bo", "mẹ", "me", "ông", "ong", "bà", "ba",
+                "anh", "chị", "chi", "chú", "chu", "bác", "bac", "người thân", "nguoi than", "bạn ấy", "ban ay",
+            ])
+            has_inline_metrics = bool(re.search(r"\b\d{2,3}(?:[.,]\d+)?\s*(?:mg/dl|mmol/l|%)\b", q_both) or any(
+                w in q_both for w in ["buồn nôn", "buon non", "nôn", "non", "lơ mơ", "lo mo", "ngất", "ngat", "sốt", "sot", "đau ngực", "dau nguc", "khó thở", "kho tho", "loét", "loet", "tụt đường", "tut duong"]
+            ))
+
+            if has_third_party_cue and not has_self_ref and not has_inline_metrics:
+                suppress_missing_prompt = True
+                parts.append(
+                    f"🏥 **CHƯA ĐỦ DỮ LIỆU ĐỂ KẾT LUẬN CÓ CẦN ĐI VIỆN CHO NGƯỜI ĐƯỢC HỎI:**\n\n"
+                    f"- Hệ thống hiện **chưa có chỉ số đường huyết, HbA1c, eGFR hay triệu chứng thực tế** của người bạn vừa nhắc tên *(bảng bên trái đang hiển thị hồ sơ mặc định trên màn hình, không phải của người đó)*.\n\n"
+                    f"🚨 **4 DẤU HIỆU BẮT BUỘC ĐI VIỆN / GỌI CẤP CỨU 115 NGAY (ADA 2024):**\n"
+                    f"1. **Hạ đường huyết nặng (`< 70 mg/dL` hoặc `< 54 mg/dL`):** Vã mồ hôi lạnh, run tay chân, lơ mơ, co giật hoặc không tỉnh táo để tự uống nước đường.\n"
+                    f"2. **Tăng đường huyết cấp (`≥ 250 mg/dL` kèm buồn nôn, nôn ói, đau bụng, thở nhanh sâu, hơi thở mùi trái cây):** Nghi *Nhiễm toan Ceton (DKA)*, hoặc đường huyết **≥ 600 mg/dL** (*Tăng áp lực thẩm thấu HHS*).\n"
+                    f"3. **Biến chứng / Nhiễm trùng cấp:** Đau thắt ngực, khó thở, yếu liệt nửa người, sốt cao mất nước hoặc vết loét bàn chân sưng tấy, chảy mủ lan rộng.\n"
+                    f"4. **Nếu không có triệu chứng trên** và đường huyết đo được ở vùng an toàn (`80–180 mg/dL`): có thể theo dõi tại nhà và đặt lịch khám chuyên khoa định kỳ.\n\n"
+                    f"👉 *Gợi ý:* Hãy nhập chỉ số của người cần hỏi vào bảng bên trái (hoặc nhắn kèm số đo/triệu chứng như: `\"Đường huyết 280 mg/dL, buồn nôn có cần đi viện không?\"`) để bác sĩ AI đánh giá chính xác ngay."
+                )
+            else:
+                egfr_note = f", eGFR **{egfr:.0f} mL/phút**" if has_egfr else ""
+                need_hosp_warn = (
+                    (has_egfr and egfr < 30.0)
+                    or glucose >= 250.0
+                    or glucose < 70.0
+                    or any(w in " ".join(symptoms).lower() for w in ["ceton", "ketone", "buồn nôn", "thở nhanh", "lơ mơ"])
+                )
+                status_line = (
+                    "⚠️ Với chỉ số hiện tại trên hồ sơ, bạn **NÊN ĐI KHÁM / ĐẾN CƠ SỞ Y TẾ SỚM** để bác sĩ kiểm tra trực tiếp và điều chỉnh phác đồ an toàn."
+                    if need_hosp_warn
+                    else f"✅ Với đường huyết hiện ghi nhận trên hồ sơ là **{glucose:.1f} mg/dL**{egfr_note} (chưa thấy ngưỡng cấp cứu `< 70` hay `≥ 250 mg/dL`), bạn chưa có dấu hiệu phải nhập viện cấp cứu khẩn — tuy nhiên hãy theo dõi thêm các dấu hiệu cảnh báo dưới đây."
+                )
+                parts.append(
+                    f"🏥 **ĐÁNH GIÁ CHỈ ĐỊNH ĐI VIỆN / KHÁM CẤP CỨU (ADA 2024):**\n\n"
+                    f"{status_line}\n\n"
+                    f"🚨 **Cần đi bệnh viện / gọi cấp cứu 115 NGAY nếu xuất hiện 1 trong các dấu hiệu sau:**\n"
+                    f"- Đường huyết **< 70 mg/dL** (đặc biệt `< 54 mg/dL`), run rẩy, vã mồ hôi, lơ mơ không tự ăn uống được.\n"
+                    f"- Đường huyết **≥ 250 mg/dL** kèm buồn nôn, nôn ói, đau bụng, thở nhanh, khát dữ dội (nghi nhiễm toan Ceton DKA) hoặc **≥ 600 mg/dL**.\n"
+                    f"- Đau tức ngực, khó thở, chóng mặt đột ngột, sốt cao hoặc vết loét chân nhiễm trùng lan rộng."
+                )
+
         # --- ƯU TIÊN 3: ĐÁNH GIÁ CHỈ SỐ TOÀN DIỆN CỦA BỆNH NHÂN ---
         elif contains_term(q_both, ["đánh giá", "danh gia", "toàn diện", "toan dien", "chỉ số của tôi", "chi so cua toi", "bệnh án", "benh an", "khám tổng thể", "kham tong the"]):
             glu_status = (
                 "đang **vượt ngưỡng mục tiêu an toàn lúc đói (80-130 mg/dL)**"
                 if glucose >= 130 else "nằm trong giới hạn kiểm soát khá tốt"
             )
-            kidney_status = (
-                "Bảo tồn an toàn" if egfr >= 60 else ("Suy giảm nhẹ đến vừa (Giai đoạn 3)" if egfr >= 30 else "Suy thận nặng - Chống chỉ định Metformin")
+            kidney_line = (
+                f"**{egfr:.0f} mL/phút** ({'Bảo tồn an toàn' if egfr >= 60 else ('Suy giảm nhẹ đến vừa (Giai đoạn 3)' if egfr >= 30 else 'Suy thận nặng - Chống chỉ định Metformin')})"
+                if has_egfr
+                else "**Chưa nhập kết quả** — Cần bổ sung eGFR hoặc tính từ Creatinine để kiểm tra an toàn dùng Metformin"
+            )
+            bp_line = (
+                f"\n- Huyết áp tâm thu: **{float(raw_bp):.0f} mmHg** ({'Cao — cần theo dõi mục tiêu < 130/80 mmHg' if float(raw_bp) >= 130 else 'Trong giới hạn kiểm soát'})."
+                if has_bp
+                else "\n- Huyết áp tâm thu: **Chưa nhập kết quả**."
+            )
+            hba1c_line = (
+                f"\n- HbA1c ghi nhận: **{hba1c:.1f}%** ({'Đạt mục tiêu < 7.0%' if hba1c < 7.0 else 'Cao hơn mục tiêu < 7.0%'})."
+                if hba1c > 0
+                else "\n- HbA1c: **Chưa có kết quả** (cần xét nghiệm để đánh giá đường huyết trung bình 3 tháng)."
+            )
+            bmi_block = (
+                f"- BMI: **{nutrition_out['bmi']} kg/m²** ({nutrition_out['bmi_category']}).\n"
+                f"- Nhu cầu năng lượng hàng ngày: **{nutrition_out['target_daily_calories']} kcal/ngày**."
+                if has_bmi and not nutrition_out.get("skipped_by_rl")
+                else "- **Chưa nhập đủ Cân nặng / Chiều cao** để tính BMI và nhu cầu năng lượng (kcal/ngày)."
             )
             risk_focus_str = ", ".join(
                 re.sub(r"Expert\s*\d+\s*\(([^)]+)\)", r"\1", str(e))
@@ -2270,14 +2451,15 @@ class DiabetesMultiAgentCoordinator:
 
             parts.append(
                 f"📋 **BÁO CÁO ĐÁNH GIÁ SỨC KHỎE TIỂU ĐƯỜNG (ADA 2024):**\n\n"
-                f"📊 **1. Kiểm soát Đường huyết:**\n"
-                f"- Glucose đo được: **{glucose:.1f} mg/dL** ({glu_status}).\n"
+                f"📊 **1. Kiểm soát Đường huyết & Huyết áp:**\n"
+                f"- Glucose đo được: **{glucose:.1f} mg/dL** ({glu_status})."
+                f"{hba1c_line}"
+                f"{bp_line}\n"
                 f"- Mục tiêu khuyến nghị: Đường huyết đói **80 - 130 mg/dL**, sau ăn 2h **< 180 mg/dL**.\n\n"
                 f"⚖️ **2. Thể trạng & Nhu cầu Năng lượng:**\n"
-                f"- BMI: **{nutrition_out['bmi']} kg/m²** ({nutrition_out['bmi_category']}).\n"
-                f"- Nhu cầu năng lượng hàng ngày: **{nutrition_out['target_daily_calories']} kcal/ngày**.\n\n"
+                f"{bmi_block}\n\n"
                 f"🫘 **3. Chức năng Thận & An toàn Thuốc:**\n"
-                f"- Mức lọc cầu thận (eGFR): **{egfr:.0f} mL/phút** ({kidney_status}).\n\n"
+                f"- Mức lọc cầu thận (eGFR): {kidney_line}.\n\n"
                 f"🔮 **4. Dự báo Nguy cơ Bệnh & Biến chứng:**\n"
                 f"- Phân tầng rủi ro: **{diag_out['risk_tier']}** (Ước lượng nguy cơ: **{diag_out.get('probability_percent', 'N/A')}**).\n"
                 f"- Chỉ số nguy cơ biến chứng đa cơ quan: **{diag_out.get('complication_risk_score', 0.0):.1f}/100**."
@@ -2397,23 +2579,85 @@ class DiabetesMultiAgentCoordinator:
                 f"- **Lưu ý an toàn:** Luôn mang giày êm vừa vặn để tránh trầy xước chân và mang theo vài viên kẹo ngọt phòng ngừa tụt đường huyết khi tập."
             )
 
-        # --- ƯU TIÊN 10: CÂU HỎI CHUNG / TỔNG THỂ ---
+        # --- ƯU TIÊN 10: TRI THỨC GRAPHRAG TRỰC TIẾP HOẶC SCOPE GUARDRAIL (CHỐNG TRẢ LỜI LẠC ĐỀ) ---
         else:
-            parts.append(
-                f"Dựa trên các chỉ số sức khỏe của bạn hiện tại "
-                f"(Đường huyết: **{glucose:.1f} mg/dL**, BMI: **{nutrition_out['bmi']}**, eGFR: **{egfr:.0f} mL/phút**"
-                + (f", Thuốc: **{medication}**" if medication else "")
-                + f"), bác sĩ xin tư vấn như sau:\n\n"
-                f"- **Về kiểm soát đường huyết:** Đường huyết của bạn cần được duy trì ổn định dưới 130 mg/dL lúc đói và dưới 180 mg/dL sau ăn.\n"
-                f"- **Về dinh dưỡng:** Áp dụng chế độ ăn giàu chất xơ, giảm tinh bột tinh chế và ưu tiên thực phẩm có chỉ số GI thấp.\n"
-                f"- **Về theo dõi sức khỏe:** Nếu có các triệu chứng bất thường như nhìn mờ, tê bì chân tay hoặc mệt mỏi kéo dài, hãy đi khám chuyên khoa Nội tiết để được hiệu chỉnh phác đồ phù hợp."
+            kw_info = self.knowledge_agent.extract_medical_keywords_with_nodes(user_query)
+            match_src = kw_info.get("match_source", "minimal_default")
+            medical_cue_words = [
+                "tiểu đường", "tieu duong", "đái tháo đường", "dai thao duong", "diabetes",
+                "bệnh", "benh", "thuốc", "thuoc", "triệu chứng", "trieu chung", "xét nghiệm", "xet nghiem",
+                "sức khỏe", "suc khoe", "khám", "kham", "bác sĩ", "bac si", "đau", "dau", "mệt", "met",
+                "sốt", "sot", "chóng mặt", "chong mat", "cứng cơ", "cung co", "ngứa", "ngua",
+                "tê", "te", "khát", "khat", "sụt cân", "sut can", "mờ mắt", "mo mat",
+                "huyết áp", "huyet ap", "mỡ máu", "mo mau", "cholesterol", "thận", "than", "gan", "tim",
+                "insulin", "metformin", "acarbose", "glimepiride", "sglt2", "dka", "ceton", "bmi", "egfr",
+            ]
+            has_medical_intent = (
+                match_src == "unified_lexicon"
+                or bool(kw_info.get("semantic_hits"))
+                or contains_term(q_both, medical_cue_words)
             )
 
-        # Nếu Safe Deep RL kích hoạt Multi-turn (`ASK_MISSING_BIOMARKERS`), chủ động hỏi thêm chỉ số thiếu
-        if rl_action_name == "ASK_MISSING_BIOMARKERS" and hba1c <= 0:
+            if not has_medical_intent:
+                suppress_missing_prompt = True
+                parts.append(
+                    f"🩺 **Câu hỏi nằm ngoài chuyên khoa Nội tiết – Đái tháo đường (hoặc thiếu ngữ cảnh sức khỏe cụ thể):**\n\n"
+                    f"Mình là **Trợ lý AI Tư vấn Bệnh Đái tháo đường**, chỉ hỗ trợ trả lời chính xác dựa trên **chỉ số sinh hóa, triệu chứng lâm sàng, thuốc điều trị và dinh dưỡng**. "
+                    f"Mình sẽ **không tự gán chỉ số hồ sơ hiện tại** để trả lời cho câu hỏi chưa rõ đối tượng hoặc ngoài phạm vi y khoa.\n\n"
+                    f"👉 Bạn có thể hỏi các nội dung như:\n"
+                    f"- *Đánh giá toàn diện* hồ sơ chỉ số bên trái.\n"
+                    f"- *Thuốc & an toàn:* `Uống Metformin lúc nào?`, `Acarbose là thuốc gì?`, `Suy thận eGFR 25 dùng thuốc gì?`\n"
+                    f"- *Triệu chứng & cấp cứu:* `Khi nào cần đi viện?`, `Tôi bị cứng cơ bắp / tê bì chân tay là sao?`\n"
+                    f"- *Dinh dưỡng:* `Ăn thịt được không?`, `Phở bò vs Cơm tấm?`"
+                )
+            else:
+                if kg_out.get("skipped_by_rl"):
+                    kg_out = self.knowledge_agent.run(kg_query)
+                kg_facts = kg_out.get("graph_triplets", []) or []
+                docs = kg_out.get("corpus_documents", []) or []
+                if kg_facts or docs:
+                    kg_lines = []
+                    for ft in kg_facts[:4]:
+                        desc = f" — *{ft['description']}*" if ft.get("description") else ""
+                        kg_lines.append(f"- `{ft['head']}` ──[**{ft['relation']}**]──> `{ft['tail']}`{desc}")
+                    doc_lines = []
+                    for d in docs[:2]:
+                        snippet = str(d.get("content", "")).strip().replace("\n", " ")[:220]
+                        if snippet:
+                            doc_lines.append(f"- **{d.get('title', 'Tài liệu')}** *({d.get('source', 'ADA/CDC')})*: \"{snippet}...\"")
+                    parts.append(
+                        f"📚 **TRA CỨU TRI THỨC Y KHOA CHUYÊN SÂU (NEO4J KG + HYBRID RAG):**\n\n"
+                        + ("**1. Liên kết tri thức từ Đồ thị Neo4j:**\n" + "\n".join(kg_lines) + "\n\n" if kg_lines else "")
+                        + ("**2. Dẫn chứng từ tài liệu ADA / CDC:**\n" + "\n".join(doc_lines) if doc_lines else "")
+                    )
+                else:
+                    bmi_disp = f"**{nutrition_out['bmi']}**" if has_bmi else "**Chưa nhập**"
+                    egfr_disp = f"**{egfr:.0f} mL/phút**" if has_egfr else "**Chưa nhập**"
+                    parts.append(
+                        f"Dựa trên các chỉ số sức khỏe của bạn hiện tại "
+                        f"(Đường huyết: **{glucose:.1f} mg/dL**, BMI: {bmi_disp}, eGFR: {egfr_disp}"
+                        + (f", Thuốc: **{medication}**" if medication else "")
+                        + f"), bác sĩ xin tư vấn như sau:\n\n"
+                        f"- **Về kiểm soát đường huyết:** Đường huyết của bạn cần được duy trì ổn định dưới 130 mg/dL lúc đói và dưới 180 mg/dL sau ăn.\n"
+                        f"- **Về dinh dưỡng:** Áp dụng chế độ ăn giàu chất xơ, giảm tinh bột tinh chế và ưu tiên thực phẩm có chỉ số GI thấp.\n"
+                        f"- **Về theo dõi sức khỏe:** Nếu có các triệu chứng bất thường như nhìn mờ, tê bì chân tay hoặc mệt mỏi kéo dài, hãy đi khám chuyên khoa Nội tiết để được hiệu chỉnh phác đồ phù hợp."
+                    )
+
+        # Nếu có chỉ số xét nghiệm/sinh hiệu quan trọng còn trống hoặc Safe Deep RL kích hoạt Multi-turn (`ASK_MISSING_BIOMARKERS`)
+        missing_labels = []
+        if hba1c <= 0:
+            missing_labels.append("chỉ số HbA1c 3 tháng")
+        if not has_egfr:
+            missing_labels.append("chỉ số chức năng thận eGFR")
+        if not has_bp:
+            missing_labels.append("chỉ số Huyết áp tâm thu")
+        if not has_bmi:
+            missing_labels.append("Cân nặng / Chiều cao")
+
+        if not suppress_missing_prompt and missing_labels and (rl_action_name == "ASK_MISSING_BIOMARKERS" or is_comprehensive_eval):
             parts.append(
-                f"🔍 **Đề xuất bổ sung chỉ số xét nghiệm:** Hồ sơ hiện tại chưa có **chỉ số HbA1c 3 tháng gần nhất**. "
-                f"Nếu bạn có kết quả HbA1c, hãy cung cấp thêm để hệ thống đánh giá chính xác mức độ kiểm soát đường huyết dài hạn nhé!"
+                f"🔍 **Đề xuất bổ sung chỉ số còn thiếu:** Hồ sơ hiện tại chưa có **{', '.join(missing_labels)}**. "
+                f"Mô hình MoE V2 vẫn ước lượng an toàn nhờ cơ chế *Missingness Embedding*, nhưng nếu có các kết quả này bạn hãy điền thêm để hệ thống tư vấn chính xác hơn nhé!"
             )
 
         # Lời dặn ngắn gọn của bác sĩ ở cuối dạng blockquote y tế đẹp mắt

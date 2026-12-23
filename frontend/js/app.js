@@ -134,6 +134,14 @@
   const kidneyBadge = document.getElementById("kidney-badge");
   const profileSelect = document.getElementById("profile-select");
 
+  function readOptionalNumber(el) {
+    if (!el || el.disabled) return null;
+    const raw = String(el.value ?? "").trim();
+    if (!raw) return null;
+    const num = parseFloat(raw);
+    return Number.isFinite(num) ? num : null;
+  }
+
   function updateVitalsUI() {
     const glu = parseFloat(inpGlucose.value) || 120;
     const mmol = glu / 18.018;
@@ -165,27 +173,34 @@
       glucoseBanner.textContent = "🚨 Tăng đường huyết rất cao (> 250 mg/dL)";
     }
 
-    const w = parseFloat(inpWeight.value) || 68;
-    const h = (parseFloat(inpHeight.value) || 165) / 100.0;
-    const bmi = w / (h * h);
+    const w = readOptionalNumber(inpWeight);
+    const hCm = readOptionalNumber(inpHeight);
     bmiBadge.className = "info-chip";
-    if (bmi < 18.5) {
-      bmiBadge.classList.add("chip-blue");
-      bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Thiếu cân`;
-    } else if (bmi < 23.0) {
-      bmiBadge.classList.add("chip-green");
-      bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Bình thường`;
-    } else if (bmi < 25.0) {
-      bmiBadge.classList.add("chip-amber");
-      bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Thừa cân`;
+    if (w !== null && hCm !== null && hCm > 0) {
+      const h = hCm / 100.0;
+      const bmi = w / (h * h);
+      if (bmi < 18.5) {
+        bmiBadge.classList.add("chip-blue");
+        bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Thiếu cân`;
+      } else if (bmi < 23.0) {
+        bmiBadge.classList.add("chip-green");
+        bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Bình thường`;
+      } else if (bmi < 25.0) {
+        bmiBadge.classList.add("chip-amber");
+        bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Thừa cân`;
+      } else {
+        bmiBadge.classList.add("chip-red");
+        bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Béo phì`;
+      }
     } else {
-      bmiBadge.classList.add("chip-red");
-      bmiBadge.textContent = `BMI: ${bmi.toFixed(1)} kg/m² • Béo phì`;
+      bmiBadge.textContent = "⚪ Chưa đủ cân nặng / chiều cao để tính BMI";
     }
 
-    const egfr = parseFloat(inpEgfr.value) || 75;
+    const egfr = readOptionalNumber(inpEgfr);
     kidneyBadge.className = "info-chip";
-    if (egfr < 30) {
+    if (egfr === null) {
+      kidneyBadge.textContent = "⚪ Chưa nhập eGFR — Bỏ trống (bấm Tính CKD-EPI hoặc nhập số)";
+    } else if (egfr < 30) {
       kidneyBadge.classList.add("chip-red");
       kidneyBadge.textContent = `⛔ eGFR = ${egfr}: Suy thận nặng (Tránh Metformin)`;
     } else if (egfr < 60) {
@@ -244,15 +259,17 @@
 
   function collectPatientPayload() {
     const symptoms = Array.from(document.querySelectorAll("#symptoms-box input:checked")).map((c) => c.value);
-    const w = parseFloat(inpWeight.value) || 68;
-    const h = parseFloat(inpHeight.value) || 165;
+    const w = readOptionalNumber(inpWeight);
+    const h = readOptionalNumber(inpHeight);
+    const ageVal = readOptionalNumber(inpAge);
+    const bmi = (w !== null && h !== null && h > 0) ? Number((w / Math.pow(h / 100, 2)).toFixed(2)) : null;
     return {
       Glucose: parseFloat(inpGlucose.value) || 120,
-      HbA1c: chkMissingA1c.checked ? null : parseFloat(inpA1c.value) || null,
-      BMI: Number((w / Math.pow(h / 100, 2)).toFixed(2)),
-      Age: parseInt(document.getElementById("inp-age").value, 10) || 48,
-      BloodPressure: parseFloat(document.getElementById("inp-bp").value) || 120,
-      egfr: parseFloat(inpEgfr.value) || 75,
+      HbA1c: chkMissingA1c.checked ? null : readOptionalNumber(inpA1c),
+      BMI: bmi,
+      Age: ageVal !== null ? Math.round(ageVal) : null,
+      BloodPressure: readOptionalNumber(inpBp),
+      egfr: readOptionalNumber(inpEgfr),
       weight_kg: w,
       height_cm: h,
       Hypertension: document.getElementById("chk-htn").checked ? 1 : 0,
@@ -2415,16 +2432,17 @@
   function saveCurrentProfileState() {
     const syms = Array.from(document.querySelectorAll("#symptoms-box input:checked")).map((c) => c.value);
     const cur = profileStore[activeProfileKey] || {};
+    const ageVal = readOptionalNumber(inpAge);
     profileStore[activeProfileKey] = {
       ...cur,
       Glucose: parseFloat(inpGlucose.value) || 145,
-      HbA1c: parseFloat(inpA1c.value) || 7.2,
+      HbA1c: readOptionalNumber(inpA1c),
       missingA1c: chkMissingA1c.checked,
-      weight: parseFloat(inpWeight.value) || 68,
-      height: parseFloat(inpHeight.value) || 165,
-      age: parseInt(inpAge.value, 10) || 48,
-      egfr: parseFloat(inpEgfr.value) || 75,
-      bp: parseFloat(inpBp.value) || 126,
+      weight: readOptionalNumber(inpWeight),
+      height: readOptionalNumber(inpHeight),
+      age: ageVal !== null ? Math.round(ageVal) : null,
+      egfr: readOptionalNumber(inpEgfr),
+      bp: readOptionalNumber(inpBp),
       med: inpMed.value,
       htn: document.getElementById("chk-htn").checked,
       hd: document.getElementById("chk-hd").checked,
@@ -2445,12 +2463,12 @@
     inpGlucose.value = p.Glucose ?? 145;
     chkMissingA1c.checked = !!p.missingA1c;
     inpA1c.disabled = chkMissingA1c.checked;
-    inpA1c.value = p.HbA1c ?? 7.2;
-    inpWeight.value = p.weight ?? 68;
-    inpHeight.value = p.height ?? 165;
-    inpAge.value = p.age ?? 48;
-    inpEgfr.value = p.egfr ?? 75;
-    inpBp.value = p.bp ?? 126;
+    inpA1c.value = p.HbA1c === null ? "" : (p.HbA1c ?? 7.2);
+    inpWeight.value = p.weight === null ? "" : (p.weight ?? 68);
+    inpHeight.value = p.height === null ? "" : (p.height ?? 165);
+    inpAge.value = p.age === null ? "" : (p.age ?? 48);
+    inpEgfr.value = p.egfr === null ? "" : (p.egfr ?? 75);
+    inpBp.value = p.bp === null ? "" : (p.bp ?? 126);
     inpMed.value = p.med ?? "Metformin";
     document.getElementById("chk-htn").checked = !!p.htn;
     document.getElementById("chk-hd").checked = !!p.hd;
@@ -2812,11 +2830,11 @@
     const alertBox = document.getElementById("prescribed-meds-alert");
     if (!box) return;
     const meds = getActiveCustomMeds();
-    const egfr = parseFloat(inpEgfr.value) || 75;
+    const egfr = readOptionalNumber(inpEgfr);
     const hasMetformin = meds.some((m) => (m.name || "").toLowerCase().includes("metformin"));
 
     if (alertBox) {
-      if (egfr < 30 && hasMetformin) {
+      if (egfr !== null && egfr < 30 && hasMetformin) {
         alertBox.style.display = "block";
         alertBox.textContent = `⛔ Cảnh báo thận: eGFR = ${egfr} < 30 — Trong đơn đang có Metformin, cần hỏi bác sĩ đổi thuốc an toàn thận!`;
       } else {
