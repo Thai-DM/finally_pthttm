@@ -74,6 +74,7 @@ except ImportError:
 CLINICAL_BILINGUAL_CONCEPTS: List[Tuple[str, List[str]]] = _get_moe_concepts()
 
 
+# Chức năng: Mã hóa văn bản triệu chứng/tiền sử song ngữ thành vector 48 chiều chuẩn hóa L2
 def encode_clinical_text(text: str, dim: int = TEXT_MODALITY_DIM) -> np.ndarray:
     """
     Mã hóa văn bản triệu chứng/tiền sử lâm sàng (hỗ trợ song ngữ Việt - Anh)
@@ -117,6 +118,7 @@ class SparseMoELayer(nn.Module):
     (chỉ tổng hợp đúng top_k Experts theo router), tính bằng batched matmul tốc độ cao trên CPU.
     """
 
+    # Chức năng: Khởi tạo lớp Sparse MoE gồm Router nhiễu, 1 Shared và N Routed SwiGLU Experts
     def __init__(self, d_model: int, d_ff: int, num_experts: int = 4, top_k: int = 2, dropout: float = 0.1):
         super().__init__()
         self.num_experts = num_experts
@@ -135,6 +137,7 @@ class SparseMoELayer(nn.Module):
         self.e_out = nn.Parameter(torch.randn(num_experts, exp_dim, d_model) * (1.0 / math.sqrt(exp_dim)))
         self.drop = nn.Dropout(dropout)
 
+    # Chức năng: Định tuyến Top-K token vào các Experts tính song song qua torch.bmm
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """
         x: [B, L, D]
@@ -183,6 +186,7 @@ class SparseMoELayer(nn.Module):
 class _SwiGLUResidualBlock(nn.Module):
     """Khối SwiGLU Residual cho nhánh trực tiếp bảng/văn bản."""
 
+    # Chức năng: Khởi tạo khối phần dư SwiGLU Residual cho nhánh đặc trưng trực tiếp
     def __init__(self, dim: int, hidden_mult: int = 2, dropout: float = 0.12):
         super().__init__()
         self.norm = nn.LayerNorm(dim)
@@ -191,6 +195,7 @@ class _SwiGLUResidualBlock(nn.Module):
         self.wo = nn.Linear(dim * hidden_mult, dim)
         self.drop = nn.Dropout(dropout)
 
+    # Chức năng: Lan truyền xuôi qua LayerNorm, cổng SwiGLU và kết nối tắt phần dư
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.norm(x)
         return x + self.drop(self.wo(self.drop(F.silu(self.wg(h)) * self.wv(h))))
@@ -199,6 +204,7 @@ class _SwiGLUResidualBlock(nn.Module):
 class MultiHeadSelfAttention(nn.Module):
     """Multi-Head Self-Attention tự cài đặt từ đầu (trả về Attention Matrix để giải thích lâm sàng)."""
 
+    # Chức năng: Khởi tạo lớp Multi-Head Self-Attention cho chuỗi token đặc trưng
     def __init__(self, d_model: int, n_heads: int, dropout: float = 0.1):
         super().__init__()
         assert d_model % n_heads == 0
@@ -210,6 +216,7 @@ class MultiHeadSelfAttention(nn.Module):
         self.attn_drop = nn.Dropout(dropout)
         self.resid_drop = nn.Dropout(dropout)
 
+    # Chức năng: Tính Self-Attention đa đầu và trả về ma trận trọng số giải thích
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         B, L, D = x.shape
         qkv = self.qkv(x).reshape(B, L, 3, self.n_heads, self.d_head).permute(2, 0, 3, 1, 4)
@@ -227,6 +234,7 @@ class MultiHeadSelfAttention(nn.Module):
 class TransformerMoEBlock(nn.Module):
     """Một tầng Transformer Encoder Pre-Norm với Sparse Mixture-of-Experts FFN."""
 
+    # Chức năng: Khởi tạo một khối Transformer Encoder kết hợp SparseMoELayer
     def __init__(self, d_model: int = 64, n_heads: int = 4, d_ff: int = 128, num_experts: int = 4, top_k: int = 2, dropout: float = 0.1):
         super().__init__()
         self.norm1 = nn.LayerNorm(d_model)
@@ -235,6 +243,7 @@ class TransformerMoEBlock(nn.Module):
         self.moe = SparseMoELayer(d_model, d_ff, num_experts=num_experts, top_k=top_k, dropout=dropout)
         self.drop_path = nn.Dropout(dropout)
 
+    # Chức năng: Lan truyền xuôi qua Attention + Sparse MoE và trả về attention cùng router gates
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         attn_out, attn_weights = self.attn(self.norm1(x))
         x = x + self.drop_path(attn_out)
@@ -256,6 +265,7 @@ class DiabetesMultimodalMoETransformer(nn.Module):
       - diag_info: dictionary chứa router_gates (tỷ lệ kích hoạt 4 Experts) & cls_attention
     """
 
+    # Chức năng: Khởi tạo kiến trúc Multimodal FT-Transformer + Sparse MoE V2 đa nhiệm
     def __init__(
         self,
         num_features: int = len(FEATURE_COLS),
@@ -329,6 +339,7 @@ class DiabetesMultimodalMoETransformer(nn.Module):
             nn.Linear(32, 1),
         )
 
+    # Chức năng: Dự đoán logit nguy cơ đái tháo đường, điểm biến chứng và tín hiệu XAI
     def forward(
         self,
         x_num: torch.Tensor,

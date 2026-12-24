@@ -21,6 +21,7 @@ if sys.platform == 'win32':
     except Exception:
         pass
 
+# Chức năng: Tách từ và chuẩn hóa chữ thường cho chuỗi văn bản
 def tokenize(text: str) -> List[str]:
     """Tách từ đơn giản và loại bỏ ký tự đặc biệt, chuẩn hóa chữ thường"""
     text = text.lower()
@@ -32,6 +33,7 @@ def tokenize(text: str) -> List[str]:
 # ==============================================================================
 
 class OkapiBM25:
+    # Chức năng: Khởi tạo chỉ mục Okapi BM25, tính tần suất tài liệu (DF) và IDF
     def __init__(self, corpus: List[Dict], k1: float = 1.5, b: float = 0.75):
         self.k1 = k1
         self.b = b
@@ -53,6 +55,7 @@ class OkapiBM25:
         for token, freq in self.df.items():
             self.idf[token] = math.log((self.N - freq + 0.5) / (freq + 0.5) + 1.0)
 
+    # Chức năng: Tính điểm tương đồng Okapi BM25 giữa truy vấn và một tài liệu
     def score(self, query_tokens: List[str], doc_idx: int) -> float:
         score = 0.0
         doc = self.doc_tokens[doc_idx]
@@ -74,6 +77,7 @@ class OkapiBM25:
 
         return score
 
+    # Chức năng: Tìm kiếm và xếp hạng Top-K tài liệu theo điểm Okapi BM25
     def search(self, query: str, top_k: int = 3) -> List[Tuple[Dict, float]]:
         query_tokens = tokenize(query)
         scores = []
@@ -88,12 +92,14 @@ class OkapiBM25:
 # ==============================================================================
 
 class DenseVectorRetriever:
+    # Chức năng: Khởi tạo bộ truy xuất vector dày (Dense) và dựng chỉ mục RAM
     def __init__(self, corpus: List[Dict]):
         self.corpus = corpus
         self.vocab = {}
         self.doc_vectors = []
         self._build_index()
 
+    # Chức năng: Xây dựng từ điển 1-gram/2-gram và vector chuẩn hóa L2 cho từng tài liệu
     def _build_index(self):
         doc_token_lists = [tokenize(doc['content']) for doc in self.corpus]
         # Xây dựng từ điển với n-gram (1-gram và 2-gram)
@@ -120,6 +126,7 @@ class DenseVectorRetriever:
                 vec /= norm
             self.doc_vectors.append(vec)
 
+    # Chức năng: Tìm Top-K tài liệu theo độ tương đồng Cosine trên vector 1-gram/2-gram
     def search(self, query: str, top_k: int = 3) -> List[Tuple[Dict, float]]:
         tokens = tokenize(query)
         dim = len(self.vocab)
@@ -149,12 +156,14 @@ class DenseVectorRetriever:
 # ==============================================================================
 
 class HybridRAGRetriever:
+    # Chức năng: Khởi tạo bộ truy xuất lai kết hợp OkapiBM25, DenseVector và RRF
     def __init__(self, corpus: List[Dict], rrf_k: int = 60):
         self.corpus = corpus
         self.bm25 = OkapiBM25(corpus)
         self.dense = DenseVectorRetriever(corpus)
         self.rrf_k = rrf_k
 
+    # Chức năng: Tìm kiếm lai kết hợp thứ hạng BM25 và Dense qua Reciprocal Rank Fusion (RRF)
     def search(self, query: str, top_k: int = 3) -> List[Dict]:
         """Thực thi kết hợp Hybrid Search qua thuật toán Reciprocal Rank Fusion"""
         bm25_res = self.bm25.search(query, top_k=len(self.corpus))

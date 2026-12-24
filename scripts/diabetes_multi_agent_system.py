@@ -60,11 +60,13 @@ NEO4J_DATABASE = os.environ.get("NEO4J_DATABASE", "08029be7")
 # SUB-AGENT 1: TRIAGE & SAFETY AGENT (RULE GUARDRAIL)
 # ==============================================================================
 class TriageSafetyAgent:
+    # Chức năng: Khởi tạo tác nhân sàng lọc cấp cứu và an toàn thuốc
     def __init__(self, rule_engine: DiabetesRuleEngine):
         self.name = "Triage & Safety Guardrail Agent"
         self.role = "Sàng lọc dấu hiệu sinh tồn khẩn cấp và kiểm tra luật chống chỉ định lâm sàng"
         self.rule_engine = rule_engine
 
+    # Chức năng: Đánh giá dấu hiệu sinh tồn khẩn cấp và chống chỉ định thuốc theo eGFR
     def run(self, glucose: float, symptoms: List[str] = None, 
             medication: str = None, egfr: float = 90.0) -> Dict[str, Any]:
         vital_res = self.rule_engine.evaluate_vitals(glucose, symptoms)
@@ -85,6 +87,7 @@ class TriageSafetyAgent:
 # SUB-AGENT 2: DIAGNOSTIC & PROGNOSTIC AGENT (DEEP LEARNING PYTORCH)
 # ==============================================================================
 class DeepDiabetesMLP(nn.Module):
+    # Chức năng: Khởi tạo mạng DeepDiabetesMLP (3 tầng ẩn + BatchNorm + Dropout) dự phòng
     def __init__(self, in_features=8):
         super(DeepDiabetesMLP, self).__init__()
         self.fc1 = nn.Linear(in_features, 64)
@@ -104,6 +107,7 @@ class DeepDiabetesMLP(nn.Module):
         self.fc_out = nn.Linear(16, 1)
         self.sigmoid = nn.Sigmoid()
 
+    # Chức năng: Lan truyền xuôi qua mạng MLP trả về xác suất nguy cơ đái tháo đường
     def forward(self, x):
         x = self.drop1(self.act1(self.bn1(self.fc1(x))))
         x = self.drop2(self.act2(self.bn2(self.fc2(x))))
@@ -139,6 +143,7 @@ except ImportError:
 
 
 class DiagnosticAgent:
+    # Chức năng: Khởi tạo tác nhân chẩn đoán, nạp mô hình Multimodal Sparse MoE V2 (hoặc MLP dự phòng)
     def __init__(self):
         self.name = "Diagnostic & Prognostic Agent"
         self.role = "Ứng dụng Multimodal FT-Transformer + Sparse MoE (4 Experts) phân loại nguy cơ và dự đoán biến chứng"
@@ -180,6 +185,7 @@ class DiagnosticAgent:
             self.model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
             self.model.eval()
 
+    # Chức năng: Rút trích giá trị chỉ số lâm sàng từ nhiều tên khóa (aliases) và cờ thiếu dữ liệu
     @staticmethod
     def _extract_feature(metrics: Dict[str, Any], aliases: List[str], zero_is_missing: bool = False) -> Tuple[float, float]:
         for k in aliases:
@@ -202,6 +208,7 @@ class DiagnosticAgent:
                 return fval, 1.0
         return 0.0, 0.0
 
+    # Chức năng: Chuẩn hóa 13 đặc trưng số, mặt nạ missing và vector văn bản 48 chiều cho MoE V2
     def _prepare_moe_inputs(self, patient_metrics: Dict[str, Any], query_text: str = "") -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         alias_map: Dict[str, Tuple[List[str], bool]] = {
             "Glucose": (["Glucose", "glucose", "blood_glucose_level"], True),
@@ -257,6 +264,7 @@ class DiagnosticAgent:
             torch.from_numpy(text_vec).unsqueeze(0),
         )
 
+    # Chức năng: Chạy chẩn đoán nguy cơ, điểm biến chứng và tín hiệu XAI (tự điều chỉnh theo dữ liệu thiếu)
     def run(self, patient_metrics: Dict[str, Any], query_text: str = "") -> Dict[str, Any]:
         active_experts: List[str] = []
         top_attention_features: List[Dict[str, Any]] = []
@@ -374,6 +382,7 @@ class DiagnosticAgent:
 # SUB-AGENT 3: CLINICAL KNOWLEDGE & GRAPHRAG AGENT (NEO4J AURA CLOUD)
 # ==============================================================================
 class ClinicalKnowledgeAgent:
+    # Chức năng: Khởi tạo tác nhân tri thức lâm sàng, kết nối Neo4j Aura và nạp kho bộ ba/PDF
     def __init__(self):
         self.name = "Clinical Knowledge & GraphRAG Agent"
         self.role = "Truy vấn Đồ thị Tri thức Neo4j Aura (08029be7) và Hybrid RAG từ 7 CSV + 5 CDC PDF + ADA 2024"
@@ -387,14 +396,17 @@ class ClinicalKnowledgeAgent:
 
         self.retriever = HybridRAGRetriever(self.corpus) if (HybridRAGRetriever is not None and self.corpus) else None
 
+    # Chức năng: Bóc tách từ khóa và mã nút Neo4j từ SSOT kết hợp SemanticKGNodeIndex
     def extract_medical_keywords_with_nodes(self, text: str) -> Dict[str, Any]:
         """Bóc tách thực thể song ngữ từ Single Source of Truth + Semantic KG Node Index fallback."""
         return extract_medical_keywords_smart(text, semantic_index=get_semantic_kg_index())
 
+    # Chức năng: Bóc tách danh sách từ khóa chuyên ngành y khoa từ câu hỏi người dùng
     def extract_medical_keywords(self, text: str) -> List[str]:
         """Bóc tách các thực thể và từ khóa chuyên ngành trong câu hỏi."""
         return self.extract_medical_keywords_with_nodes(text)["keywords"]
 
+    # Chức năng: Truy vấn Neo4j Aura lấy bộ ba quan hệ phi-Patient và thống kê dữ liệu thực chứng Kaggle
     def query_neo4j_knowledge_and_stats(self, query_text: str) -> Dict[str, Any]:
         """Truy vấn trực tiếp Neo4j Aura Cloud: Lấy các bộ ba quan hệ và số liệu Kaggle"""
         kw_info = self.extract_medical_keywords_with_nodes(query_text)
@@ -535,6 +547,7 @@ class ClinicalKnowledgeAgent:
             "match_source": match_source,
         }
 
+    # Chức năng: Truy xuất Top-K đoạn văn bản y khoa liên quan từ kho tài liệu CDC/ADA
     def retrieve_corpus_evidence(self, query: str, top_k: int = 3) -> List[Dict[str, str]]:
         if self.retriever is not None:
             return self.retriever.search(query, top_k=top_k)
@@ -548,6 +561,7 @@ class ClinicalKnowledgeAgent:
         scored_docs.sort(key=lambda x: x[0], reverse=True)
         return [doc for _, doc in scored_docs[:top_k]]
 
+    # Chức năng: Tổng hợp bằng chứng đồ thị tri thức Neo4j và đoạn trích tài liệu cho câu hỏi
     def run(self, query: str) -> Dict[str, Any]:
         neo_res = self.query_neo4j_knowledge_and_stats(query)
         text_evidence = self.retrieve_corpus_evidence(query)
@@ -567,10 +581,12 @@ class ClinicalKnowledgeAgent:
 # SUB-AGENT 4: LIFESTYLE & NUTRITION AGENT
 # ==============================================================================
 class LifestyleNutritionAgent:
+    # Chức năng: Khởi tạo tác nhân tư vấn dinh dưỡng và lối sống cá nhân hóa
     def __init__(self):
         self.name = "Lifestyle & Nutrition Agent"
         self.role = "Tính toán chỉ số khối cơ thể, năng lượng tiêu hao và thiết kế thực đơn chỉ số GI thấp"
 
+    # Chức năng: Tính BMI, BMR/TDEE, mục tiêu calo và thực đơn mẫu chỉ số GI thấp
     def run(self, weight_kg: float, height_cm: float, age: int,
             is_male: bool = True, activity_level: str = "moderate") -> Dict[str, Any]:
         height_m = height_cm / 100.0
@@ -722,6 +738,7 @@ VIETNAMESE_FOOD_DB: Dict[str, Dict[str, Any]] = {
 }
 
 
+# Chức năng: Tìm nhiều món ăn Việt Nam xuất hiện trong câu hỏi theo đúng thứ tự
 def lookup_vietnamese_foods(q_both: str, max_items: int = 3) -> List[Dict[str, Any]]:
     """Tìm tất cả món ăn Việt Nam xuất hiện trong câu hỏi (giữ đúng thứ tự xuất hiện)."""
     import re as _re
@@ -744,6 +761,7 @@ def lookup_vietnamese_foods(q_both: str, max_items: int = 3) -> List[Dict[str, A
     return [item[1] for item in matches[:max_items]]
 
 
+# Chức năng: Tra cứu nhanh thông tin dinh dưỡng và chỉ số GI của món ăn đầu tiên khớp
 def lookup_vietnamese_food(q_both: str) -> Optional[Dict[str, Any]]:
     """Tra cứu nhanh thông tin dinh dưỡng & GI của món ăn Việt Nam đầu tiên khớp."""
     hits = lookup_vietnamese_foods(q_both, max_items=1)
@@ -758,21 +776,25 @@ class NutritionLookupAgent:
     Tầng 3: Bộ phân rã nguyên liệu & phương pháp chế biến tiếng Việt để suy luận kcal, Carb, GI, walk_mins & mẹo ăn
     """
 
+    # Chức năng: Khởi tạo tác nhân tra cứu dinh dưỡng 3 tầng (Kho chuẩn, Web, Phân rã nguyên liệu)
     def __init__(self) -> None:
         self.name = "Nutrition Lookup Agent (Zero-Key Live Web + Ingredient Analyzer)"
 
+    # Chức năng: Loại bỏ dấu tiếng Việt và chuyển chữ thường để so khớp tên món ăn
     @staticmethod
     def _strip_accents(text: str) -> str:
         import unicodedata as _ud
         s = _ud.normalize("NFKD", (text or "").strip().lower())
         return "".join(c for c in s if not _ud.combining(c)).replace("đ", "d").replace("Đ", "D")
 
+    # Chức năng: Chuẩn hóa tên món ăn thành chuỗi chữ cái thường không dấu gọn sạch
     def _norm_key(self, text: str) -> str:
         import re as _re
         clean = self._strip_accents(text)
         clean = _re.sub(r"[^a-z0-9\s]", " ", clean)
         return _re.sub(r"\s+", " ", clean).strip()
 
+    # Chức năng: Tìm nhanh tiêu đề và tóm tắt nguyên liệu món ăn trên Wikipedia Tiếng Việt
     @staticmethod
     def _query_wikipedia_vi(dish_name: str) -> Optional[Tuple[str, str]]:
         """Tìm nhanh tiêu đề + đoạn tóm tắt nguyên liệu món ăn trên Wikipedia Tiếng Việt."""
@@ -856,6 +878,7 @@ class NutritionLookupAgent:
             pass
         return None
 
+    # Chức năng: Tra cứu thông tin năng lượng và carbohydrate sản phẩm từ OpenFoodFacts API
     @staticmethod
     def _query_openfoodfacts(dish_name: str) -> Optional[Dict[str, Any]]:
         """Tra OpenFoodFacts (hữu ích cho sữa, ngũ cốc, đồ uống đóng hộp, bánh kẹo)."""
@@ -889,6 +912,7 @@ class NutritionLookupAgent:
             pass
         return None
 
+    # Chức năng: Phân rã tên món và nguyên liệu để ước lượng GI, Carb, Calo và mẹo ăn
     def _estimate_by_ingredients(self, dish_name: str, wiki_extract: str = "", off_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Phân rã tên món + mô tả thành phần để ước lượng GI, Carb, Calo và mẹo ăn chuẩn tiểu đường."""
         name_raw = dish_name.strip().lower()
@@ -927,6 +951,7 @@ class NutritionLookupAgent:
         ]
 
         import re as _re
+        # Chức năng: Kiểm tra sự xuất hiện của cụm từ khóa nguyên liệu theo biên từ
         def _has_phrase(txt: str, phrases: List[str]) -> bool:
             return any(_re.search(r"(?:^|\s)" + _re.escape(p) + r"(?:\s|$)", txt) for p in phrases)
 
@@ -1050,6 +1075,7 @@ class NutritionLookupAgent:
             "tips": " ".join(extra_tips),
         }
 
+    # Chức năng: Chạy quy trình 3 tầng tra cứu thông tin dinh dưỡng và vết suy luận cho một món ăn
     def lookup(self, dish_name: str) -> Dict[str, Any]:
         """Tự động chạy 3 tầng để trả về đầy đủ thông tin dinh dưỡng & vết suy luận của Agent."""
         clean_name = (dish_name or "").strip()
@@ -1113,6 +1139,7 @@ class NutritionLookupAgent:
 
         return est
 
+    # Chức năng: So sánh song song hai món ăn để chọn món thân thiện đường huyết hơn
     def compare(self, dish_a: str, dish_b: str) -> Dict[str, Any]:
         """Chạy song song 2 luồng tìm kiếm món A và B rồi chấm điểm lựa chọn tốt hơn."""
         from concurrent.futures import ThreadPoolExecutor
@@ -1142,6 +1169,7 @@ class NutritionLookupAgent:
 nutrition_lookup_agent = NutritionLookupAgent()
 
 
+# Chức năng: Tính mức lọc cầu thận ước lượng eGFR theo công thức CKD-EPI 2021
 def calculate_ckd_epi_egfr(creatinine: float, age: int, is_male: bool, unit: str = "mg/dL") -> float:
     """Tính độ lọc cầu thận ước lượng eGFR theo công thức CKD-EPI 2021 (không phân biệt chủng tộc)."""
     scr = float(creatinine)
@@ -1155,6 +1183,7 @@ def calculate_ckd_epi_egfr(creatinine: float, age: int, is_male: bool, unit: str
     return round(float(max(5.0, min(140.0, egfr))), 1)
 
 
+# Chức năng: Sinh lịch uống thuốc, đo đường huyết và vận động 24 giờ cá nhân hóa
 def build_daily_medication_schedule(
     medication: str,
     glucose: float = 145.0,
@@ -1211,12 +1240,14 @@ def build_daily_medication_schedule(
     return all_rows
 
 
+# Chức năng: Tạo nội dung tệp lịch iCalendar (.ics) lặp lại hằng ngày kèm nhắc nhở
 def build_ics_calendar(schedule: List[Dict[str, str]], profile_label: str = "Bản thân") -> str:
     """Tạo file lịch iCalendar (.ics) chuẩn Google Calendar / Apple Calendar lặp lại hằng ngày kèm báo thức trước 10 phút."""
     from datetime import datetime as _dt
     today = _dt.now().strftime("%Y%m%d")
     stamp = _dt.utcnow().strftime("%Y%m%dT%H%M%SZ")
 
+    # Chức năng: Escape ký tự đặc biệt theo chuẩn định dạng iCalendar (.ics)
     def _esc(val: str) -> str:
         return str(val or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
@@ -1322,10 +1353,12 @@ class MenuCrawlerAgent:
         {"title": "Su hào cà rốt luộc & muối vừng nhạt", "salt": "low", "region": "north"},
     ]
 
+    # Chức năng: Khởi tạo tác nhân cào và sàng lọc thực đơn Việt an toàn đường huyết
     def __init__(self) -> None:
         self.name = "Menu Crawler & Clinical Diet Filter Agent"
         self._crawled_pool: List[Dict[str, Any]] = self._load_crawl_cache()
 
+    # Chức năng: Đọc danh sách món ăn đã cào từ tệp bộ nhớ đệm JSON cục bộ
     def _load_crawl_cache(self) -> List[Dict[str, Any]]:
         if os.path.exists(self.CRAWL_CACHE_PATH):
             try:
@@ -1337,6 +1370,7 @@ class MenuCrawlerAgent:
                 pass
         return []
 
+    # Chức năng: Lưu tối đa 40 món ăn vừa cào được vào tệp cache JSON
     def _save_crawl_cache(self) -> None:
         try:
             os.makedirs(os.path.dirname(self.CRAWL_CACHE_PATH), exist_ok=True)
@@ -1345,6 +1379,7 @@ class MenuCrawlerAgent:
         except Exception:
             pass
 
+    # Chức năng: Cào món ăn Việt từ Wikipedia Tiếng Việt và lọc bỏ món không phù hợp tiểu đường
     def _crawl_wikipedia_dishes(self, seed: int = 1, max_keep: int = 6) -> Tuple[int, List[Dict[str, Any]]]:
         """Cào danh sách món Việt từ Wikipedia Tiếng Việt (Categories) và sàng lọc chỉ giữ món an toàn đường huyết."""
         discovered: List[Dict[str, Any]] = []
@@ -1472,6 +1507,7 @@ class MenuCrawlerAgent:
             self._save_crawl_cache()
         return scanned, (discovered if discovered else self._crawled_pool[:max_keep])
 
+    # Chức năng: Sinh thực đơn 7 ngày cá nhân hóa theo đường huyết, huyết áp, eGFR và kiêng khem
     def generate_weekly_menu(
         self,
         patient_dict: Dict[str, Any],
@@ -1529,6 +1565,7 @@ class MenuCrawlerAgent:
             label_map = {"seafood": "Hải sản", "beef": "Thịt bò", "noodle": "Món nước/bún phở"}
             filter_reasons.append("Kiêng: " + ", ".join(label_map.get(e, e) for e in excl_set))
 
+        # Chức năng: Lọc danh sách ứng viên món ăn theo kiêng khem, huyết áp, GI và phong cách
         def _filter_pool(pool: List[Dict[str, Any]], is_veg: bool = False) -> List[Dict[str, Any]]:
             nonlocal filtered_out
             kept: List[Dict[str, Any]] = []
@@ -1639,6 +1676,7 @@ class MenuCrawlerAgent:
 menu_crawler_agent = MenuCrawlerAgent()
 
 
+# Chức năng: Xây dựng lộ trình What-If giảm cân/HbA1c theo tuần và định mức dinh dưỡng
 def build_goal_roadmap_and_menu(
     patient_dict: Dict[str, Any],
     target_weight_kg: float,
@@ -1743,6 +1781,7 @@ def build_goal_roadmap_and_menu(
     }
 
 
+# Chức năng: Gộp nhiều món ăn trong một bữa để tính tổng Calo, Carb, tải lượng đường GL và lời khuyên
 def analyze_meal_plate(items: List[Dict[str, Any]], glucose: float = 145.0) -> Dict[str, Any]:
     """Gộp nhiều món ăn trong 1 bữa theo khẩu phần để tính Tổng Calo, Tổng Carb, Glycemic Load (GL) và lời khuyên điều chỉnh."""
     resolved: List[Dict[str, Any]] = []
@@ -1813,6 +1852,7 @@ def analyze_meal_plate(items: List[Dict[str, Any]], glucose: float = 145.0) -> D
     }
 
 
+# Chức năng: Tự động rút trích danh sách nguyên liệu đi chợ từ thực đơn 7 ngày
 def build_grocery_list_from_menu(menu_rows: List[Dict[str, str]]) -> Dict[str, List[str]]:
     """Tự động trích xuất Danh sách Đi chợ chia theo 3 nhóm từ Thực đơn 7 ngày hiện tại."""
     blob = " ".join(
@@ -1903,11 +1943,13 @@ def build_grocery_list_from_menu(menu_rows: List[Dict[str, str]]) -> Dict[str, L
     return grouped
 
 
+# Chức năng: Tạo tệp lịch iCalendar (.ics) nhắc lịch tái khám và xét nghiệm định kỳ
 def build_checkup_ics(checkups: List[Dict[str, str]], profile_label: str = "Bản thân") -> str:
     """Tạo file lịch iCalendar (.ics) nhắc ngày tái khám & xét nghiệm định kỳ (báo trước 3 ngày)."""
     from datetime import datetime as _dt
     stamp = _dt.utcnow().strftime("%Y%m%dT%H%M%SZ")
 
+    # Chức năng: Escape ký tự đặc biệt cho chuỗi sự kiện tái khám trong tệp .ics
     def _esc(val: str) -> str:
         return str(val or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
@@ -1944,6 +1986,7 @@ def build_checkup_ics(checkups: List[Dict[str, str]], profile_label: str = "Bả
     return "\r\n".join(lines) + "\r\n"
 
 
+# Chức năng: Tự động nhận diện chỉ số sinh trắc học (Glucose, HbA1c, cân nặng, eGFR) từ tin nhắn chat
 def extract_metrics_from_chat(text: str, only_self_report: bool = True) -> Dict[str, Any]:
     """
     Trích xuất tự động chỉ số sức khỏe khi người dùng nhắn tự nhiên trong khung chat.
@@ -2022,6 +2065,7 @@ def extract_metrics_from_chat(text: str, only_self_report: bool = True) -> Dict[
 # MASTER COORDINATOR AGENT: CLINICAL DOCTOR CONSULTATION GENERATOR
 # ==============================================================================
 class DiabetesMultiAgentCoordinator:
+    # Chức năng: Khởi tạo điều phối viên trung tâm cùng 4 tác nhân chuyên trách và Safe Deep RL Agent
     def __init__(self):
         self.rule_engine = DiabetesRuleEngine()
         self.rl_agent = DiabetesRLAgent()
@@ -2030,11 +2074,13 @@ class DiabetesMultiAgentCoordinator:
         self.knowledge_agent = ClinicalKnowledgeAgent()
         self.nutrition_agent = LifestyleNutritionAgent()
 
+    # Chức năng: Chuyển phản hồi người dùng tới Deep RL Agent để cập nhật Online TD Learning
     def submit_feedback(self, score: float) -> Any:
         """Nhận phản hồi thực tế (0.0 -> 1.0) để cập nhật Online Deep RL Policy."""
         reward = (float(score) - 0.5) * 20.0
         return self.rl_agent.record_online_feedback(reward)
 
+    # Chức năng: Điều phối hội chẩn đa tác nhân End-to-End và tổng hợp câu trả lời y khoa theo ngữ cảnh
     def consult(self, patient_data: Dict[str, Any], user_query: str) -> Dict[str, Any]:
         """
         Xử lý hội thoại thực tế của Bác sĩ Lâm sàng (Conversational Doctor Interaction)
@@ -2202,6 +2248,7 @@ class DiabetesMultiAgentCoordinator:
         parts = []
         suppress_missing_prompt = False
 
+        # Chức năng: Kiểm tra câu hỏi người dùng có chứa cụm từ khóa thuộc một nhóm chủ đề không
         def contains_term(text: str, terms: List[str]) -> bool:
             for t in terms:
                 if ' ' in t:

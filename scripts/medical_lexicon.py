@@ -59,6 +59,7 @@ _VI_STOPWORDS = frozenset({
 })
 
 
+# Chức năng: Chuẩn hóa chữ thường và loại bỏ dấu tiếng Việt (giữ quy đổi đ -> d)
 def strip_vi_accents(text: str) -> str:
     """Chuẩn hóa chữ thường và bỏ dấu tiếng Việt (giữ 'đ' -> 'd')."""
     if not text:
@@ -69,6 +70,7 @@ def strip_vi_accents(text: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+# Chức năng: Đọc và cache cấu hình chân lý duy nhất bilingual_ontology_config.json
 @lru_cache(maxsize=1)
 def load_bilingual_config() -> Dict[str, Any]:
     """Đọc tệp cấu hình chân lý duy nhất bilingual_ontology_config.json."""
@@ -76,6 +78,7 @@ def load_bilingual_config() -> Dict[str, Any]:
         return json.load(f)
 
 
+# Chức năng: Lấy đúng thứ tự 16 khái niệm song ngữ CLINICAL_BILINGUAL_CONCEPTS cho MoE V2
 @lru_cache(maxsize=1)
 def get_moe_bilingual_concepts() -> List[Tuple[str, List[str]]]:
     """Trả về đúng thứ tự 16 CLINICAL_BILINGUAL_CONCEPTS phục vụ MoE V2 encoder."""
@@ -88,6 +91,7 @@ def get_moe_bilingual_concepts() -> List[Tuple[str, List[str]]]:
     return [(mid, by_moe_id[mid]) for mid in _MOE_CONCEPT_ORDER if mid in by_moe_id]
 
 
+# Chức năng: Tổng hợp từ điển 18 nhóm thực thể dùng khi bóc tách PDF CDC
 @lru_cache(maxsize=1)
 def get_pdf_entity_keywords() -> Dict[str, List[str]]:
     """Tổng hợp từ điển ENTITY_KEYWORDS thống nhất để nối PDF CDC -> thực thể KG."""
@@ -110,6 +114,7 @@ def get_pdf_entity_keywords() -> Dict[str, List[str]]:
     return out
 
 
+# Chức năng: Tạo bản đồ ánh xạ Neo4j Node ID sang danh sách alias song ngữ
 @lru_cache(maxsize=1)
 def get_graphrag_alias_map() -> Dict[str, List[str]]:
     """Trả về bản đồ Neo4j Node ID -> danh sách alias song ngữ cho Hybrid GraphRAG."""
@@ -124,6 +129,7 @@ def get_graphrag_alias_map() -> Dict[str, List[str]]:
     return alias_map
 
 
+# Chức năng: Lấy từ điển mở rộng cụm từ khóa Việt -> Anh phục vụ tìm kiếm PDF CDC
 @lru_cache(maxsize=1)
 def get_vi_to_en_map() -> Dict[str, str]:
     """Trả về từ điển mở rộng truy vấn Việt -> Anh thống nhất cho tài liệu PDF CDC."""
@@ -135,6 +141,7 @@ def get_vi_to_en_map() -> Dict[str, str]:
     return vi_en
 
 
+# Chức năng: Khớp từ khóa có kiểm tra biên từ để tránh bắt nhầm chuỗi con
 def _match_alias(t_low: str, t_plain: str, alias: str) -> bool:
     """Khớp từ khóa có kiểm tra biên từ để tránh khớp nhầm chuỗi con (vd: 'cá' trong 'acarbose', 'ure' trong 'pressure')."""
     al_low = alias.lower().strip()
@@ -155,6 +162,7 @@ def _match_alias(t_low: str, t_plain: str, alias: str) -> bool:
     return bool(re.search(pat_plain, t_plain))
 
 
+# Chức năng: Mở rộng các khái niệm tiếng Việt trong câu hỏi sang từ khóa tiếng Anh
 def expand_query_vi_to_en(query: str) -> List[str]:
     """Rút trích danh sách cụm tiếng Anh tương ứng với các khái niệm tiếng Việt trong câu hỏi."""
     q_low = (query or "").lower()
@@ -170,6 +178,7 @@ def expand_query_vi_to_en(query: str) -> List[str]:
     return expanded
 
 
+# Chức năng: Nạp danh sách thực thể tri thức phi-Patient từ payload KG và kho triplets cục bộ
 def _load_local_kg_entities(include_diagnosis: bool = True) -> Dict[str, Dict[str, Any]]:
     """Nạp toàn bộ thực thể tri thức lõi (ngoài Patient/DocumentChunk) từ payload KG cục bộ."""
     entities: Dict[str, Dict[str, Any]] = {}
@@ -222,6 +231,7 @@ def _load_local_kg_entities(include_diagnosis: bool = True) -> Dict[str, Dict[st
     return entities
 
 
+# Chức năng: Hợp nhất kho bộ ba tri thức ngoại tuyến (880 bộ ba phi-Patient) từ tệp JSON
 def _load_local_kg_triplets() -> List[Dict[str, Any]]:
     """Nạp toàn bộ bộ ba tri thức ngoại tuyến (diabetes_triplets.json + cạnh phi-Patient từ payload KG)."""
     entities = _load_local_kg_entities(include_diagnosis=True)
@@ -298,6 +308,7 @@ class SemanticKGNodeIndex:
     Giúp hệ thống tự động tìm đúng nút Neo4j ngay cả khi câu hỏi dùng từ mới/lạ chưa nằm trong từ điển cứng.
     """
 
+    # Chức năng: Dựng chỉ mục TF-IDF Word và Char N-gram trên toàn bộ nút KG phi-Patient
     def __init__(self, entities: Optional[Dict[str, Dict[str, Any]]] = None):
         self.entities_map = entities if entities is not None else _load_local_kg_entities(include_diagnosis=True)
         alias_map = get_graphrag_alias_map()
@@ -327,6 +338,7 @@ class SemanticKGNodeIndex:
             self.word_mat = None
             self.char_mat = None
 
+    # Chức năng: Tìm Top-K nút KG gần nghĩa nhất bằng độ tương đồng Cosine song ngữ
     def search(self, query: str, top_k: int = 4, min_score: float = 0.14) -> List[Dict[str, Any]]:
         """Tìm các nút KG gần nghĩa nhất với truy vấn bất kể tiếng Việt có dấu, không dấu hay tiếng Anh."""
         if not query or self.word_mat is None or not self.node_ids:
@@ -351,12 +363,14 @@ class SemanticKGNodeIndex:
         return hits
 
 
+# Chức năng: Khởi tạo và cache singleton SemanticKGNodeIndex trên RAM
 @lru_cache(maxsize=1)
 def get_semantic_kg_index() -> SemanticKGNodeIndex:
     """Singleton SemanticKGNodeIndex nạp sẵn trên RAM."""
     return SemanticKGNodeIndex()
 
 
+# Chức năng: Lọc stopword và rút trích các từ khóa nội dung thực cho truy vấn Cypher
 def _extract_meaningful_query_tokens(query: str, max_tokens: int = 3) -> List[str]:
     """Rút trích từ khóa thực nội dung trực tiếp từ câu hỏi (loại bỏ stopword) cho truy vấn Cypher."""
     tokens = re.findall(r"[0-9a-zA-ZÀ-ỹ_]{3,}", (query or "").lower())
@@ -372,6 +386,7 @@ def _extract_meaningful_query_tokens(query: str, max_tokens: int = 3) -> List[st
     return out
 
 
+# Chức năng: Bóc tách từ khóa + node_ids từ SSOT và tự fallback SemanticKGNodeIndex
 def extract_medical_keywords_smart(
     text: str,
     semantic_index: Optional[SemanticKGNodeIndex] = None,

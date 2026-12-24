@@ -82,6 +82,7 @@ app.add_middleware(
 )
 
 
+# Chức năng: Middleware tắt cache trình duyệt cho trang chủ và các tệp tĩnh JS/CSS/HTML
 @app.middleware("http")
 async def disable_static_cache(request: Request, call_next):
     response = await call_next(request)
@@ -250,6 +251,7 @@ class GenerateMenuRequest(BaseModel):
     force_crawl: bool = True
 
 
+# Chức năng: Endpoint GET /api/health kiểm tra trạng thái nạp mô hình AI và kho tri thức
 @app.get("/api/health")
 def health_check() -> Dict[str, Any]:
     return {
@@ -268,6 +270,7 @@ def health_check() -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/consult chạy quy trình hội chẩn đa tác nhân từ tin nhắn và chỉ số bệnh nhân
 @app.post("/api/consult")
 def run_consultation(req: ConsultRequest) -> Dict[str, Any]:
     t0 = time.time()
@@ -329,6 +332,7 @@ def run_consultation(req: ConsultRequest) -> Dict[str, Any]:
     return result
 
 
+# Chức năng: Endpoint POST /api/feedback nhận đánh giá người dùng để học tăng cường trực tuyến
 @app.post("/api/feedback")
 def submit_online_feedback(req: FeedbackRequest) -> Dict[str, Any]:
     loss = coordinator.submit_feedback(req.score)
@@ -339,6 +343,7 @@ def submit_online_feedback(req: FeedbackRequest) -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint GET /api/neo4j/summary thống kê số nút, cạnh và nhãn trên Neo4j Aura
 @app.get("/api/neo4j/summary")
 def neo4j_summary() -> Dict[str, Any]:
     try:
@@ -366,6 +371,7 @@ def neo4j_summary() -> Dict[str, Any]:
         }
 
 
+# Chức năng: Endpoint POST /api/neo4j/query thực thi truy vấn Cypher chỉ đọc phục vụ minh họa
 @app.post("/api/neo4j/query")
 def execute_cypher_query(req: CypherRequest) -> Dict[str, Any]:
     if WRITE_CYPHER_PATTERN.search(req.cypher):
@@ -392,8 +398,10 @@ def execute_cypher_query(req: CypherRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=f"Lỗi truy vấn Neo4j: {exc}")
 
 
+# Chức năng: Endpoint GET /api/benchmarks tổng hợp kết quả đánh giá MoE, Safe RL, KG-RAG và biểu đồ
 @app.get("/api/benchmarks")
 def get_benchmarks() -> Dict[str, Any]:
+    # Chức năng: Đọc tệp JSON kết quả benchmark từ thư mục gốc nếu tồn tại
     def _load(filename: str) -> Optional[Dict[str, Any]]:
         path = os.path.join(BASE_DIR, filename)
         if os.path.exists(path):
@@ -421,26 +429,31 @@ def get_benchmarks() -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/housing/predict dự báo giá bất động sản Việt Nam
 @app.post("/api/housing/predict")
 def housing_predict_endpoint(req: HousingRequest) -> Dict[str, Any]:
     return predict_housing(req.model_dump())
 
 
+# Chức năng: Endpoint GET /api/market/overview trả về dữ liệu tổng quan chứng khoán VN30 và vàng
 @app.get("/api/market/overview")
 def market_overview_endpoint() -> Dict[str, Any]:
     return get_market_overview()
 
 
+# Chức năng: Endpoint POST /api/market/ask giải đáp câu hỏi phân tích thị trường tài chính
 @app.post("/api/market/ask")
 def market_ask_endpoint(req: MarketAskRequest) -> Dict[str, Any]:
     return answer_market_query(req.query, category=req.category)
 
 
+# Chức năng: Endpoint POST /api/telco/predict dự báo nguy cơ rời mạng khách hàng viễn thông
 @app.post("/api/telco/predict")
 def telco_predict_endpoint(req: TelcoRequest) -> Dict[str, Any]:
     return predict_telco(req.model_dump())
 
 
+# Chức năng: Endpoint GET /api/diabetes/tools trả về danh mục món ăn Việt và thực đơn 7 ngày mặc định
 @app.get("/api/diabetes/tools")
 def diabetes_tools_metadata() -> Dict[str, Any]:
     plan = menu_crawler_agent.generate_weekly_menu({}, style="all", seed=1, force_crawl=False)
@@ -451,6 +464,7 @@ def diabetes_tools_metadata() -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/diabetes/generate-menu sinh thực đơn 7 ngày và danh sách đi chợ cá nhân hóa
 @app.post("/api/diabetes/generate-menu")
 def diabetes_generate_menu_endpoint(req: GenerateMenuRequest) -> Dict[str, Any]:
     p_dict = req.patient.model_dump()
@@ -467,26 +481,31 @@ def diabetes_generate_menu_endpoint(req: GenerateMenuRequest) -> Dict[str, Any]:
     return res
 
 
+# Chức năng: Endpoint POST /api/diabetes/food-lookup tra cứu dinh dưỡng và GI cho món ăn
 @app.post("/api/diabetes/food-lookup")
 def diabetes_food_lookup_endpoint(req: FoodLookupRequest) -> Dict[str, Any]:
     return {"food": nutrition_lookup_agent.lookup(req.dish_name)}
 
 
+# Chức năng: Endpoint POST /api/diabetes/food-compare so sánh chỉ số GI/Carb/Calo giữa hai món ăn
 @app.post("/api/diabetes/food-compare")
 def diabetes_food_compare_endpoint(req: FoodCompareRequest) -> Dict[str, Any]:
     return nutrition_lookup_agent.compare(req.dish_a, req.dish_b)
 
 
+# Chức năng: Endpoint POST /api/diabetes/meal-plan tính tổng tải lượng đường GL cho khẩu phần bữa ăn
 @app.post("/api/diabetes/meal-plan")
 def diabetes_meal_plan_endpoint(req: MealPlanRequest) -> Dict[str, Any]:
     return analyze_meal_plate([m.model_dump() for m in req.items], glucose=req.glucose)
 
 
+# Chức năng: Endpoint POST /api/diabetes/grocery-list gom nhóm nguyên liệu đi chợ từ thực đơn 7 ngày
 @app.post("/api/diabetes/grocery-list")
 def diabetes_grocery_list_endpoint(req: GroceryListRequest) -> Dict[str, Any]:
     return {"groups": build_grocery_list_from_menu([r.model_dump() for r in req.menu_rows])}
 
 
+# Chức năng: Endpoint POST /api/diabetes/checkup-ics xuất tệp lịch tái khám định kỳ dạng .ics
 @app.post("/api/diabetes/checkup-ics")
 def diabetes_checkup_ics_endpoint(req: CheckupIcsRequest) -> Dict[str, Any]:
     ics_text = build_checkup_ics([c.model_dump() for c in req.checkups], profile_label=req.profile_label or "Bản thân")
@@ -497,6 +516,7 @@ class TtsRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=3000)
 
 
+# Chức năng: Chia đoạn văn bản tiếng Việt và gọi TTS tổng hợp thành luồng âm thanh MP3
 def _generate_vi_mp3(text: str) -> bytes:
     from concurrent.futures import ThreadPoolExecutor
     clean = re.sub(r"[*_`>#\r\n]+", " ", str(text or "")).strip()
@@ -520,6 +540,7 @@ def _generate_vi_mp3(text: str) -> bytes:
         chunks.append(cur[:cut + 1].strip())
         cur = cur[cut + 1:].strip()
 
+    # Chức năng: Tải âm thanh MP3 cho từng đoạn văn bản ngắn từ dịch vụ Google Translate TTS
     def _fetch(part: str) -> bytes:
         try:
             r = http_requests.get(
@@ -543,18 +564,21 @@ def _generate_vi_mp3(text: str) -> bytes:
     return audio_buf
 
 
+# Chức năng: Endpoint GET /api/tts chuyển văn bản tiếng Việt ngắn thành giọng đọc MP3
 @app.get("/api/tts")
 def vietnamese_tts_endpoint(text: str) -> Response:
     """Chuyển văn bản tiếng Việt sang giọng đọc MP3 chuẩn Tiếng Việt."""
     return Response(content=_generate_vi_mp3(text), media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
+# Chức năng: Endpoint POST /api/tts chuyển văn bản tiếng Việt dài thành giọng đọc MP3
 @app.post("/api/tts")
 def vietnamese_tts_post_endpoint(req: TtsRequest) -> Response:
     """Phát giọng đọc MP3 Tiếng Việt không giới hạn độ dài URL."""
     return Response(content=_generate_vi_mp3(req.text), media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
+# Chức năng: Endpoint POST /api/diabetes/egfr tính độ lọc cầu thận eGFR và cảnh báo dùng Metformin
 @app.post("/api/diabetes/egfr")
 def diabetes_egfr_endpoint(req: EgfrRequest) -> Dict[str, Any]:
     egfr_val = calculate_ckd_epi_egfr(
@@ -576,6 +600,7 @@ def diabetes_egfr_endpoint(req: EgfrRequest) -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/diabetes/schedule lập thời gian biểu uống thuốc và chăm sóc 24 giờ
 @app.post("/api/diabetes/schedule")
 def diabetes_schedule_endpoint(req: ScheduleRequest) -> Dict[str, Any]:
     meds_dicts = [m.model_dump() for m in req.custom_meds] if req.custom_meds else None
@@ -587,6 +612,7 @@ def diabetes_schedule_endpoint(req: ScheduleRequest) -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/diabetes/calendar-ics xuất lịch uống thuốc 24 giờ ra tệp .ics
 @app.post("/api/diabetes/calendar-ics")
 def diabetes_calendar_ics_endpoint(req: ScheduleRequest) -> Dict[str, Any]:
     meds_dicts = [m.model_dump() for m in req.custom_meds] if req.custom_meds else None
@@ -599,6 +625,7 @@ def diabetes_calendar_ics_endpoint(req: ScheduleRequest) -> Dict[str, Any]:
     }
 
 
+# Chức năng: Endpoint POST /api/diabetes/simulate mô phỏng What-If thay đổi nguy cơ khi cải thiện chỉ số
 @app.post("/api/diabetes/simulate")
 def diabetes_simulate_endpoint(req: SimulateRequest) -> Dict[str, Any]:
     base_dict = req.patient.model_dump()

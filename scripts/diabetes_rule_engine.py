@@ -11,6 +11,7 @@ Mục đích: Khối Cơ chế Điều khiển Luật (Rule Engine / Medical Gua
 from typing import Dict, Any, List
 
 class DiabetesRuleEngine:
+    # Chức năng: Khởi tạo danh mục 7 luật y khoa bảo vệ an toàn lâm sàng (Guardrails)
     def __init__(self):
         self.rules_catalog = [
             "RULE_01: Glucose < 70 mg/dL -> Cấp cứu hạ đường huyết cấp (Quy tắc 15-15)",
@@ -22,6 +23,7 @@ class DiabetesRuleEngine:
             "RULE_07: Suy tim NYHA III-IV -> Chống chỉ định Pioglitazone (TZD)"
         ]
 
+    # Chức năng: Đánh giá chỉ số đường huyết và triệu chứng cấp cứu (Hạ đường huyết, HHS, DKA)
     def evaluate_vitals(self, glucose: float, symptoms: List[str] = None) -> Dict[str, Any]:
         """
         Kiểm tra chỉ số đường huyết mao mạch và triệu chứng cấp tính
@@ -91,6 +93,7 @@ class DiabetesRuleEngine:
             "guardrail_status": "CLEAR"
         }
 
+    # Chức năng: Kiểm tra chống chỉ định thuốc điều trị (Metformin/SGLT2i/TZD) theo eGFR và bệnh nền
     def evaluate_medication_contraindications(self, medication: str, egfr: float = 90.0, 
                                              heart_failure_nyha: int = 1, has_dka_history: bool = False) -> Dict[str, Any]:
         """

@@ -38,6 +38,7 @@ NEO4J_PASSWORD = os.environ.get("NEO4J_PASSWORD", "9kqx_kso4fhOQjEgjXRXFMMqI6Szf
 NEO4J_DATABASE = os.environ.get("NEO4J_DATABASE", "08029be7")
 
 class Neo4jKGEngine:
+    # Chức năng: Khởi tạo Neo4j Bolt driver kết nối tới cơ sở dữ liệu tri thức
     def __init__(self, uri=NEO4J_URI, user=NEO4J_USERNAME, password=NEO4J_PASSWORD, database=NEO4J_DATABASE):
         self.uri = uri
         self.user = user
@@ -45,10 +46,12 @@ class Neo4jKGEngine:
         self.database = database
         self.driver = GraphDatabase.driver(uri, auth=(user, password))
 
+    # Chức năng: Đóng driver Neo4j giải phóng kết nối
     def close(self):
         if self.driver:
             self.driver.close()
 
+    # Chức năng: Thực thi câu lệnh Cypher và trả về danh sách bản ghi dict
     def query(self, cypher: str, parameters: dict = None):
         """Thực thi câu lệnh Cypher và trả về danh sách bản ghi dictionary"""
         session_kwargs = {"database": self.database} if self.database else {}
@@ -56,6 +59,7 @@ class Neo4jKGEngine:
             result = session.run(cypher, parameters or {})
             return [record.data() for record in result]
 
+    # Chức năng: Truy xuất đồ thị con lân cận quanh thực thể (ưu tiên luật lâm sàng, CSV, PDF)
     def get_entity_subgraph(self, entity_id: str, hops: int = 1, domain: str = None):
         """Truy xuất đồ thị con quanh 1 thực thể (ưu tiên tri thức y khoa, CSV thống kê và PDF CDC)"""
         cypher = """
@@ -88,6 +92,7 @@ class Neo4jKGEngine:
         """
         return self.query(cypher, {"entity_id": entity_id, "domain": domain})
 
+    # Chức năng: Tìm đường đi nhân quả ngắn nhất trên đồ thị giữa hai thực thể
     def find_causal_path(self, start_id: str, end_id: str, max_hops: int = 4):
         """Tìm đường đi ngắn nhất hoặc chuỗi nhân quả giữa 2 thực thể"""
         cypher = f"""
@@ -99,6 +104,7 @@ class Neo4jKGEngine:
         records = self.query(cypher, {"start_id": start_id, "end_id": end_id})
         return records[0] if records else None
 
+    # Chức năng: Xuất đồ thị tri thức phi-Patient từ Neo4j sang NetworkX DiGraph
     def export_to_networkx(self, domain: str = None):
         """Trích xuất đồ thị tri thức y khoa từ Neo4j sang NetworkX Graph để phân tích topo (loại bỏ node Patient rời rạc)"""
         domain_filter = "AND (e1.domain = $domain OR e2.domain = $domain)" if domain else ""
@@ -117,6 +123,7 @@ class Neo4jKGEngine:
             G.add_edge(r['src'], r['dst'], relation=r['rel'])
         return G
 
+    # Chức năng: Tính các chỉ số topo đồ thị (Degree, Betweenness, PageRank)
     def compute_graph_metrics(self, domain: str = None):
         """Tính toán các chỉ số trung tâm học thuật: Degree, Betweenness, PageRank"""
         G = self.export_to_networkx(domain)
@@ -147,6 +154,7 @@ class Neo4jKGEngine:
 # ==============================================================================
 
 class TransE(nn.Module):
+    # Chức năng: Khởi tạo mô hình nhúng đồ thị TransE (Entity & Relation Embeddings)
     def __init__(self, num_entities: int, num_relations: int, embedding_dim: int = 32, margin: float = 1.0):
         super(TransE, self).__init__()
         self.embedding_dim = embedding_dim
@@ -166,6 +174,7 @@ class TransE(nn.Module):
                 self.relation_embeddings.weight.data, p=2, dim=1
             )
 
+    # Chức năng: Tính khoảng cách chuẩn L1/L2 của bộ ba (h + r - t) trong không gian TransE
     def forward(self, heads, relations, tails):
         """Tính khoảng cách L2 hoặc L1 giữa h + r và t"""
         h = self.entity_embeddings(heads)
@@ -176,6 +185,7 @@ class TransE(nn.Module):
         diff = h + r - t
         return torch.norm(diff, p=2, dim=1)
 
+    # Chức năng: Tính hàm mất mát Margin Ranking Loss giữa bộ ba dương và bộ ba âm
     def compute_loss(self, pos_heads, pos_rels, pos_tails, neg_heads, neg_rels, neg_tails):
         """Margin Ranking Loss"""
         pos_dist = self.forward(pos_heads, pos_rels, pos_tails)
@@ -183,6 +193,7 @@ class TransE(nn.Module):
         loss = torch.relu(pos_dist - neg_dist + self.margin)
         return torch.mean(loss)
 
+# Chức năng: Huấn luyện mô hình TransE từ các bộ ba trên Neo4j (hoặc tập mẫu dự phòng)
 def train_transe_model(kg_engine: Neo4jKGEngine, epochs: int = 50, lr: float = 0.01):
     """Huấn luyện mô hình TransE trên toàn bộ các bộ ba từ Neo4j"""
     cypher = """

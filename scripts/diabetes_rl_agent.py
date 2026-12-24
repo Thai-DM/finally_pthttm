@@ -67,6 +67,7 @@ ACTIONS = [
 
 
 class DiabetesRLAgent:
+    # Chức năng: Khởi tạo Safe Deep RL Agent, nạp checkpoint Orchestrator/Treatment DDQN và Q-table dự phòng
     def __init__(self, alpha: float = 0.15, gamma: float = 0.90, epsilon: float = 0.10):
         self.alpha = alpha
         self.gamma = gamma
@@ -124,6 +125,7 @@ class DiabetesRLAgent:
     # --------------------------------------------------------------------------
     # API MỚI: SAFE DUELING DOUBLE DQN (PYTORCH) + MULTI-TURN + TREATMENT POLICY
     # --------------------------------------------------------------------------
+    # Chức năng: Điều phối hành động đa tác tử bằng Safe Dueling Double DQN (kèm Safety Action Masking)
     def select_orchestrator_action(
         self,
         is_emergency: bool,
@@ -200,6 +202,7 @@ class DiabetesRLAgent:
             "should_ask_missing_labs": chosen_idx == 5,
         }
 
+    # Chức năng: Đề xuất chiến lược phác đồ điều trị cá nhân hóa từ Treatment Safe Dueling DDQN
     def recommend_treatment_policy(
         self,
         glucose: float,
@@ -254,6 +257,7 @@ class DiabetesRLAgent:
             },
         }
 
+    # Chức năng: Cập nhật Online TD Learning trên mạng PyTorch khi người dùng đánh giá phản hồi
     def record_online_feedback(self, reward_feedback: float) -> Optional[float]:
         """Cập nhật Online TD Learning trên PyTorch network khi người dùng đánh giá (👍/👎)."""
         if not (self.use_deep_rl and self.orch_net is not None and self.online_optimizer is not None and self._last_transition):
@@ -277,6 +281,7 @@ class DiabetesRLAgent:
     # --------------------------------------------------------------------------
     # API TƯƠNG THÍCH NGƯỢC (LEGACY TABULAR Q-LEARNING)
     # --------------------------------------------------------------------------
+    # Chức năng: Mã hóa trạng thái rời rạc 16 chiều cho mô hình Tabular Q-Learning tương thích ngược
     def encode_state(self, is_emergency: bool, has_biometrics: bool, domain: str) -> int:
         e_bit = 1 if is_emergency else 0
         b_bit = 1 if has_biometrics else 0
@@ -285,11 +290,13 @@ class DiabetesRLAgent:
         state_idx = (e_bit * 8) + (b_bit * 4) + d_code
         return min(max(0, state_idx), self.num_states - 1)
 
+    # Chức năng: Chọn hành động theo chiến lược epsilon-greedy trên Q-table tương thích ngược
     def select_action(self, state_idx: int, force_greedy: bool = True) -> int:
         if not force_greedy and np.random.uniform(0, 1) < self.epsilon:
             return int(np.random.randint(0, self.num_actions))
         return int(np.argmax(self.q_table[state_idx]))
 
+    # Chức năng: Tính phần thưởng lâm sàng cho cặp (state, action) trong Tabular Q-Learning
     def calculate_reward(self, state_idx: int, action_idx: int, user_feedback_score: float = 1.0) -> float:
         is_emergency = state_idx >= 8
         has_biometrics = (state_idx % 8) >= 4
@@ -315,14 +322,17 @@ class DiabetesRLAgent:
         reward += (user_feedback_score - 0.5) * 6.0
         return float(reward)
 
+    # Chức năng: Cập nhật giá trị Q(s, a) theo phương trình Bellman cho Tabular Q-Learning
     def update_policy(self, state_idx: int, action_idx: int, reward: float, next_state_idx: int):
         best_next_q = np.max(self.q_table[next_state_idx])
         old_val = self.q_table[state_idx, action_idx]
         self.q_table[state_idx, action_idx] = old_val + self.alpha * (reward + self.gamma * best_next_q - old_val)
 
+    # Chức năng: Lưu ma trận Q-table ra tệp .npy trên đĩa
     def save_q_table(self):
         np.save(Q_TABLE_PATH, self.q_table)
 
+    # Chức năng: Huấn luyện khởi động (warm-up) bảng Q-table trên kịch bản lâm sàng tổng hợp
     def _warm_up_training(self, episodes: int = 2500):
         for _ in range(episodes):
             s = np.random.randint(0, self.num_states)
@@ -332,6 +342,7 @@ class DiabetesRLAgent:
             self.update_policy(s, a, r, next_s)
         self.save_q_table()
 
+    # Chức năng: Trả về thông tin giải thích quyết định chọn hành động từ bảng Q-table
     def explain_decision(self, state_idx: int, chosen_action: int) -> dict:
         q_vals = self.q_table[state_idx].tolist()
         exp_q = np.exp(q_vals - np.max(q_vals))

@@ -36,6 +36,7 @@ from scripts.medical_lexicon import (
 KG_DATA_DIR = os.path.join(BASE_DIR, 'datasets', 'knowledge_graph')
 
 class GraphRAGSystem:
+    # Chức năng: Khởi tạo Neo4j engine, bộ truy xuất RAG, kho bộ ba offline và chỉ mục ngữ nghĩa
     def __init__(self):
         self.kg_engine = Neo4jKGEngine()
 
@@ -51,6 +52,7 @@ class GraphRAGSystem:
         self.entities = self._load_entities_cache()
         self.semantic_node_index = SemanticKGNodeIndex(self.entities)
 
+    # Chức năng: Nạp bộ nhớ đệm thực thể y khoa cục bộ khi Neo4j Aura ngoại tuyến
     def _build_local_entities_cache(self) -> Dict[str, Dict]:
         entities: Dict[str, Dict] = _load_local_kg_entities(include_diagnosis=False)
         for t in self.local_triplets:
@@ -69,6 +71,7 @@ class GraphRAGSystem:
                     }
         return entities
 
+    # Chức năng: Nạp danh sách thực thể tri thức từ Neo4j Aura (hoặc fallback cục bộ)
     def _load_entities_cache(self) -> Dict[str, Dict]:
         try:
             cypher = """
@@ -89,10 +92,12 @@ class GraphRAGSystem:
             pass
         return self._build_local_entities_cache()
 
+    # Chức năng: Xác định miền chuyên khoa của câu hỏi (mặc định Diabetes)
     def detect_domain(self, query: str) -> str:
         """Dự án tập trung 100% vào chuyên khoa Đái tháo đường (Diabetes)."""
         return "Diabetes"
 
+    # Chức năng: Bóc tách thực thể Neo4j từ câu hỏi qua từ điển SSOT, bigram và SemanticKGNodeIndex
     def extract_entities(self, query: str, domain: str) -> List[Dict]:
         q_norm = query.lower().replace(' ', '_')
         q_text = query.lower()
@@ -135,6 +140,7 @@ class GraphRAGSystem:
         scored.sort(key=lambda item: (item[0], len(item[1].get('name', ''))), reverse=True)
         return [item[1] for item in scored[:5]]
 
+    # Chức năng: Thực thi truy vấn theo chế độ vector_only, kg_only hoặc graph_rag và sinh phản hồi
     def answer_query(self, query: str, mode: str = "graph_rag", explicit_domain: str = None) -> Dict:
         """
         Xử lý câu hỏi và sinh câu trả lời tư vấn chuyên sâu
@@ -233,6 +239,7 @@ class GraphRAGSystem:
         )
         return result
 
+    # Chức năng: Tổng hợp đoạn văn bản RAG và bộ ba đồ thị Neo4j thành câu trả lời có cấu trúc
     def _synthesize_answer(self, query: str, domain: str, bot_role: str, mode: str, docs: List[Dict], triplets: List[Dict]) -> str:
         q = query.lower()
 
@@ -437,6 +444,7 @@ class GraphRAGSystem:
         )
         return final_markdown
 
+    # Chức năng: Đóng kết nối Neo4j KG Engine an toàn
     def close(self):
         self.kg_engine.close()
 

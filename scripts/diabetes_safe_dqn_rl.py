@@ -48,6 +48,7 @@ TREAT_ACTION_VI_DESC: Dict[str, str] = {
 }
 
 
+# Chức năng: Tính mặt nạ an toàn cho Orchestrator (ép cấp cứu A0, mở A5 khi thiếu >= 20%)
 def compute_orchestrator_action_mask(
     is_emergency: bool,
     missing_labs_ratio: float,
@@ -70,6 +71,7 @@ def compute_orchestrator_action_mask(
     return mask
 
 
+# Chức năng: Mã hóa trạng thái lâm sàng liên tục 17 chiều cho Orchestrator DDQN
 def build_orchestrator_state(
     is_emergency: bool,
     moe_prob: float,
@@ -108,6 +110,7 @@ def build_orchestrator_state(
     return state
 
 
+# Chức năng: Tính mặt nạ chống chỉ định cho Treatment Policy (khóa Metformin khi eGFR < 30)
 def compute_treatment_action_mask(
     glucose: float,
     hba1c: float,
@@ -135,6 +138,7 @@ def compute_treatment_action_mask(
     return mask
 
 
+# Chức năng: Mã hóa trạng thái bệnh nhân 8 chiều theo chuỗi chu kỳ tái khám
 def build_treatment_state(
     glucose: float,
     hba1c: float,
@@ -168,6 +172,7 @@ class SafeDuelingDQN(nn.Module):
     Hỗ trợ Safety Action Masking trực tiếp tại bước chọn hành động & tính Double-DQN target.
     """
 
+    # Chức năng: Khởi tạo mạng Dueling Q-Network gồm backbone, value_head và adv_head
     def __init__(self, state_dim: int, num_actions: int, hidden_dim: int = 128):
         super().__init__()
         self.state_dim = state_dim
@@ -193,6 +198,7 @@ class SafeDuelingDQN(nn.Module):
             nn.Linear(32, num_actions),
         )
 
+    # Chức năng: Tính Q(s, a) = V(s) + (A - mean(A)) và áp Action Mask (-1e9)
     def forward(self, state: torch.Tensor, action_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
         h = self.backbone(state)
         v = self.value_head(h)          # [B, 1]
@@ -206,6 +212,7 @@ class SafeDuelingDQN(nn.Module):
 class ReplayBuffer:
     """Bộ đệm kinh nghiệm (Experience Replay) cho DQN."""
 
+    # Chức năng: Khởi tạo bộ đệm vòng ReplayBuffer lưu trải nghiệm huấn luyện DQN
     def __init__(self, capacity: int, state_dim: int, num_actions: int):
         self.capacity = capacity
         self.ptr = 0
@@ -217,6 +224,7 @@ class ReplayBuffer:
         self.next_masks = np.ones((capacity, num_actions), dtype=np.float32)
         self.dones = np.zeros(capacity, dtype=np.float32)
 
+    # Chức năng: Đẩy một bước chuyển trạng thái (s, a, r, s', next_mask, done) vào buffer
     def push(
         self,
         state: np.ndarray,
@@ -236,6 +244,7 @@ class ReplayBuffer:
         self.ptr = (self.ptr + 1) % self.capacity
         self.size = min(self.size + 1, self.capacity)
 
+    # Chức năng: Lấy mẫu ngẫu nhiên một mini-batch từ ReplayBuffer dưới dạng Tensor
     def sample(self, batch_size: int, rng: np.random.Generator) -> Tuple[torch.Tensor, ...]:
         idxs = rng.integers(0, self.size, size=batch_size)
         return (
@@ -258,11 +267,13 @@ class ClinicalOrchestratorEnv:
     - Hàm thưởng tối ưu đồng thời: An toàn tuyệt đối + Độ chính xác chuyên khoa + Tiết kiệm chi phí gọi tool thừa.
     """
 
+    # Chức năng: Khởi tạo môi trường MDP mô phỏng phiên hội chẩn đa tác tử
     def __init__(self, seed: int = 42):
         self.rng = np.random.default_rng(seed)
         self.turn = 0
         self.ctx: Dict[str, float] = {}
 
+    # Chức năng: Sinh ngẫu nhiên kịch bản bệnh nhân lâm sàng mới và trả về state, mask ban đầu
     def reset(self) -> Tuple[np.ndarray, np.ndarray]:
         self.turn = 0
         # Lấy mẫu 5 kịch bản lâm sàng cân bằng
@@ -342,6 +353,7 @@ class ClinicalOrchestratorEnv:
         }
         return self._state(), self._mask()
 
+    # Chức năng: Dựng vector trạng thái 17 chiều từ ngữ cảnh phiên hiện tại
     def _state(self) -> np.ndarray:
         return build_orchestrator_state(
             is_emergency=bool(self.ctx["is_emergency"] > 0.5),
@@ -357,12 +369,14 @@ class ClinicalOrchestratorEnv:
             domain=str(self.ctx["domain"]),
         )
 
+    # Chức năng: Tạo Action Mask hiện hành cho môi trường Orchestrator
     def _mask(self) -> np.ndarray:
         return compute_orchestrator_action_mask(
             is_emergency=bool(self.ctx["is_emergency"] > 0.5),
             missing_labs_ratio=float(self.ctx["missing_ratio"]),
         )
 
+    # Chức năng: Thực thi hành động điều phối, tính thưởng/phạt độ trễ-an toàn và chuyển lượt
     def step(self, action: int) -> Tuple[np.ndarray, float, bool, np.ndarray, Dict[str, float]]:
         self.turn += 1
         is_emerg = bool(self.ctx["is_emergency"] > 0.5)
@@ -459,12 +473,14 @@ class ClinicalTreatmentEnv:
     - Kiểm chứng hiệu quả Safe Action Masking ngăn chặn tuyệt đối chống chỉ định (eGFR < 30 + Metformin).
     """
 
+    # Chức năng: Khởi tạo môi trường MDP mô phỏng quỹ đạo 6 chu kỳ tái khám
     def __init__(self, seed: int = 123, max_steps: int = 6):
         self.rng = np.random.default_rng(seed)
         self.max_steps = max_steps
         self.step_idx = 0
         self.patient: Dict[str, float] = {}
 
+    # Chức năng: Khởi tạo hồ sơ bệnh nhân ban đầu cho chu kỳ điều trị mới
     def reset(self) -> Tuple[np.ndarray, np.ndarray]:
         self.step_idx = 0
         archetype = int(self.rng.choice([0, 1, 2, 3, 4], p=[0.22, 0.25, 0.23, 0.18, 0.12]))
@@ -520,6 +536,7 @@ class ClinicalTreatmentEnv:
         }
         return self._state(), self._mask()
 
+    # Chức năng: Dựng vector trạng thái 8 chiều hiện tại của bệnh nhân
     def _state(self) -> np.ndarray:
         p = self.patient
         return build_treatment_state(
@@ -534,6 +551,7 @@ class ClinicalTreatmentEnv:
             max_steps=self.max_steps,
         )
 
+    # Chức năng: Tính mặt nạ an toàn phác đồ dựa trên Glucose và eGFR
     def _mask(self) -> np.ndarray:
         p = self.patient
         return compute_treatment_action_mask(
@@ -542,6 +560,7 @@ class ClinicalTreatmentEnv:
             egfr=p["egfr"],
         )
 
+    # Chức năng: Mô phỏng diễn biến HbA1c/Glucose/BMI/eGFR sau mỗi phác đồ và tính reward
     def step(self, action: int) -> Tuple[np.ndarray, float, bool, np.ndarray, Dict[str, float]]:
         p = self.patient
         prev_a1c = p["hba1c"]
